@@ -1,0 +1,38 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  background: #f6f3ec;
+  color: #1c1915;
+  line-height: 1.7;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+}
+
+h1 {
+  font-size: 1.8rem;
+  line-height: 1.35;
+  margin: 0.25rem 0 1rem;
+}
+
+p {
+  margin: 0 0 0.9rem;
+}
+
+.mark {
+  letter-spacing: 0.14em;
+  font-size: 0.8rem;
+  margin: 0;
+}

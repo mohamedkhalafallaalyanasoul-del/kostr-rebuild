@@ -1,20 +1,50 @@
 # KOSTR
 
-A clean rebuild of the KOSTR cross-border baggage-capacity marketplace.
+إعادة بناء لسوق سعة الأمتعة عبر الحدود.
 
-- Next.js App Router + TypeScript
-- Supabase PostgreSQL, Auth, Storage, Realtime, and RLS
-- Arabic-first responsive PWA foundation
-- Locales: Arabic, English, French, Hindi, Chinese
+المستودع ده **أساس المشروع فقط**. مش تطبيق جاهز.
 
-The initial commit establishes the project shell and product documentation. Product features must be implemented and tested phase by phase; the previous application's tested workflows are the behavioral acceptance reference.
+## ماذا يوجد الآن
 
-## Run locally
+- Next.js مع App Router و TypeScript
+- مجلدات حقيقية: `app/` و `lib/` و `docs/`
+- اللغتان المعتمدتان فقط: **العربية** و**الإنجليزية** (`lib/locales.ts`)
+- الصفحة الافتراضية بالعربية ومن اليمين لليسار
+- مكتبات Supabase و Zod موجودة في `package.json`، لكن الدخول وقاعدة البيانات **لم يُبنيا**
 
-\`\`\`bash
+## ماذا ليس موجوداً (مؤجّل)
+
+- نشر الرحلات وطلبات الإرسال
+- الحسابات وتسجيل الدخول
+- الدفع
+- رفع صور الجواز أو الهوية
+- المحادثة
+- تطبيق الجوال PWA
+- الفرنسية، الهندية، والصينية
+
+سلوك النسخة القديمة كان مفروض يبقى مرجع القبول، لكنه **مش موجود داخل هذا المستودع**.
+
+## التشغيل
+
+يحتاج Node.js 20 أو أحدث.
+
+```bash
 npm install
 cp .env.example .env.local
 npm run dev
-\`\`\`
+```
 
-Configure Supabase environment variables before implementing authenticated features. See the `docs/` directory for product scope, architecture, and delivery gates.
+ثم افتح http://localhost:3000
+
+`.env.local` مش مطلوب عشان الصفحة الحالية تفتح. لا تحط مفاتيح حقيقية في Git. الملف الوحيد المسموح في Git هو `.env.example` وأسماء المتغيرات من غير قيم.
+
+## الأوامر
+
+| الأمر | الوظيفة |
+| --- | --- |
+| `npm run dev` | تشغيل التطوير |
+| `npm run build` | بناء نسخة الإنتاج |
+| `npm run start` | تشغيل النسخة المبنية |
+| `npm run lint` | فحص ESLint |
+| `npm run typecheck` | فحص TypeScript |
+| `npm run test` | الاختبارات. لا توجد اختبارات مكتوبة بعد، والأمر ينجح لهذا السبب فقط |
