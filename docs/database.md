@@ -72,11 +72,10 @@ Committed migrations are source-controlled changes, not proof that they have bee
 5. Store private identity documents only in private storage buckets with narrow access policies.
 6. Do not represent a payment as escrow or insured unless the selected provider and applicable legal arrangements actually support that claim.
 
-## Verification still required
+## Verification status and remaining checks
 
-- Apply all migrations to a disposable Supabase project and verify a clean migration run. The GitHub workflow now starts a local Supabase stack and runs pgTAP on each PR; verify its latest successful result.
-- Test signup-trigger behavior and profile permissions as authenticated and anonymous users.
-- Test role assignment, RLS isolation, request/offer visibility, messaging privacy, and concurrent booking attempts with separate users.
-- Verify SQL functions and constraints against the target Supabase/PostgreSQL version.
+- CI applies all 11 migrations to a clean local Supabase stack and runs 71 pgTAP assertions successfully.
+- Behavioral RLS tests cover sender-owned shipment visibility, moderation gating for travelers, admin moderation visibility, and isolation from an unrelated authenticated user.
+- Still required on the owner's disposable Supabase project: verify email signup/confirmation, real Storage signed uploads, role changes, conversation privacy, request/offer visibility, payment callback races, capacity concurrency, and unpaid booking expiry under concurrent requests.
 - Confirm the migration history of any existing Supabase project before applying or reconciling migrations.
-- No migration is proven to be deployed to a live Supabase project by this repository alone.
+- CI success does not mean migrations have been deployed to a user-owned or production Supabase project.
