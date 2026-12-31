@@ -44,6 +44,7 @@ create policy "Booking parties can attach proof to active bookings"
     and object_path like booking_id::text || '/%'
   );
 
+revoke all on public.booking_delivery_proofs from public, anon;
 grant select, insert on public.booking_delivery_proofs to authenticated;
 grant all on public.booking_delivery_proofs to service_role;
 
