@@ -27,6 +27,7 @@ export default async function NewShipmentPage({ searchParams }: { searchParams: 
         <label className="field">وصف دقيق للغرض<textarea name="itemDescription" required rows={4} maxLength={500} /></label>
         <label className="field">القيمة المعلنة (اختياري)<input name="declaredValue" type="number" min="0" step="0.01" /></label>
         <label className="field">العملة (مثال USD)<input name="currencyCode" defaultValue="USD" minLength={3} maxLength={3} required /></label>
+        <label className="field checkbox"><input type="checkbox" name="confirmContentsKnown" required /> أؤكد أنني أعرف محتويات الشحنة، وصفي صحيح، ولا تحتوي على مواد محظورة أو غير قانونية.</label>
         <button className="btn primary" type="submit">نشر الشحنة</button>
       </form>
       <Link href="/dashboard">العودة إلى لوحة التحكم</Link>
