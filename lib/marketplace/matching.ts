@@ -6,6 +6,7 @@ export type MatchShipment = {
   destination_city: string;
   requested_handover_at: string | null;
   weight_kg: number;
+  item_category: string;
 };
 
 export type MatchTrip = {
@@ -18,6 +19,7 @@ export type MatchTrip = {
   capacity_kg: number;
   booked_kg: number;
   price_per_kg: number;
+  currency_code: string;
   traveler_id: string;
 };
 
