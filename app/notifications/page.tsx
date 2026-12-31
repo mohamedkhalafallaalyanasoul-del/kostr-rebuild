@@ -2,11 +2,11 @@ import Link from "next/link";\nimport { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { markNotificationReadAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { defaultLocale, getDirection } from "@/lib/locales";
-import { getMessages } from "@/lib/i18n/messages";
+import { getDirection } from "@/lib/locales";
+import { getMessages } from "@/lib/i18n/messages";\nimport { resolveLocale } from "@/lib/i18n/get-locale";
 
-export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ error?: string; lang?: string }> }) {
+  const { error, lang } = await searchParams;
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -14,7 +14,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
     .select("id,notification_type,title,body,target_path,read_at,created_at")
     .order("created_at", { ascending: false }).limit(100);
   const notifications = data ?? [];
-  const locale = defaultLocale;
+  const locale = resolveLocale(lang);
   const dictionary = getMessages(locale);
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
