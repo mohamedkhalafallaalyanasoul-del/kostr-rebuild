@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createOfferAction, acceptOfferAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { defaultLocale, getDirection } from "@/lib/locales";
-import { getMessages } from "@/lib/i18n/messages";
+import { getDirection } from "@/lib/locales";
+import { getMessages } from "@/lib/i18n/messages";\nimport { resolveLocale } from "@/lib/i18n/get-locale";
 
 type Offer = { id: string; amount: number; currency_code: string; status: string; message: string | null };
 type RequestRow = {
@@ -14,7 +14,7 @@ type RequestRow = {
   offers: Offer[] | null;
 };
 
-export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ error?: string; created?: string }> }) {
+export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ error?: string; created?: string; lang?: string }> }) {
   const params = await searchParams;
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
@@ -23,7 +23,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
     .select("id,status,message,created_at,shipments(origin_city,destination_city,weight_kg,item_category),trips(traveler_id,origin_city,destination_city,price_per_kg,currency_code),offers(id,amount,currency_code,status,message)")
     .order("created_at", { ascending: false }).limit(100);
   const rows = (data ?? []) as unknown as RequestRow[];
-  const locale = defaultLocale;
+  const locale = resolveLocale(params.lang);
   const messages = getMessages(locale);
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
