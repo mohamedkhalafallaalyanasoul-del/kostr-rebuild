@@ -33,7 +33,7 @@ select extensions.has_table('public', 'admin_audit_logs', 'admin audit log table
 
 select extensions.ok(
   (
-    select count(*) = 26
+    select count(*) = 27
     from pg_catalog.pg_class c
     join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public'
