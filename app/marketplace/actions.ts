@@ -88,8 +88,10 @@ export async function createShipmentAction(formData: FormData): Promise<void> {
   const declaredValueInput = value(formData, "declaredValue");
   const declaredValue = declaredValueInput ? Number(declaredValueInput) : null;
   const currencyCode = value(formData, "currencyCode").toUpperCase();
+  const confirmContentsKnown = formData.get("confirmContentsKnown") === "on";
 
   if (
+    !confirmContentsKnown ||
     ![originCountry, originCity, destinationCountry, destinationCity, itemCategory, itemDescription].every((v) => validText(v, 500)) ||
     (originCountry === destinationCountry && originCity === destinationCity) ||
     !validOptionalDate(requestedHandoverAt) ||
