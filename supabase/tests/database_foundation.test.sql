@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(66);
+select extensions.plan(68);
 
 select extensions.has_table('public', 'profiles', 'profiles table exists');
 select extensions.has_table('public', 'user_roles', 'user roles table exists');
@@ -67,6 +67,15 @@ select extensions.ok(
 select extensions.ok(
   not pg_catalog.has_table_privilege('authenticated', 'public.payment_events', 'SELECT'),
   'payment provider event payloads are not readable by users'
+);
+
+select extensions.ok(
+  pg_catalog.has_column_privilege('anon', 'public.advertising_campaigns', 'title', 'SELECT'),
+  'anonymous users can read public campaign display fields'
+);
+select extensions.ok(
+  not pg_catalog.has_column_privilege('anon', 'public.advertising_campaigns', 'provider_payment_reference', 'SELECT'),
+  'anonymous users cannot read advertising payment provider references'
 );
 
 select extensions.ok(
