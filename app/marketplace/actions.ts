@@ -286,7 +286,7 @@ export async function submitVerificationAction(formData: FormData): Promise<void
   const file = formData.get("document");
   if (!allowedDocumentTypes.has(documentType) || !(file instanceof File) ||
       file.size <= 0 || file.size > maxPrivateUploadBytes ||
-      !allowedEvidenceTypes.has(file.type)) {
+      !allowedEvidenceTypes.has(file.type) || !await hasAllowedFileSignature(file)) {
     redirect("/verification?error=invalid");
   }
 
@@ -338,7 +338,7 @@ export async function uploadDisputeEvidenceAction(formData: FormData): Promise<v
   const file = formData.get("evidence");
   if (!/^[0-9a-f-]{36}$/i.test(disputeId) || note.length > 1000 ||
       !(file instanceof File) || file.size <= 0 || file.size > maxPrivateUploadBytes ||
-      !allowedEvidenceTypes.has(file.type)) {
+      !allowedEvidenceTypes.has(file.type) || !await hasAllowedFileSignature(file)) {
     redirect("/disputes?error=invalid");
   }
 
