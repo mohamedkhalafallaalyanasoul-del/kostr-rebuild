@@ -9,30 +9,82 @@ body {
 }
 
 body {
-  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
   background: #f6f3ec;
   color: #1c1915;
   line-height: 1.7;
 }
 
-main {
-  max-width: 40rem;
+main.home {
+  max-width: 42rem;
   margin: 0 auto;
   padding: 2.5rem 1.25rem 4rem;
 }
 
-h1 {
-  font-size: 1.8rem;
-  line-height: 1.35;
-  margin: 0.25rem 0 1rem;
-}
-
-p {
-  margin: 0 0 0.9rem;
+.hero {
+  margin-bottom: 2.5rem;
 }
 
 .mark {
-  letter-spacing: 0.14em;
-  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #6b5e4e;
+  margin: 0 0 0.75rem;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: 1.85rem;
+  line-height: 1.35;
+  margin: 0 0 1rem;
+  font-weight: 700;
+}
+
+.lead {
+  font-size: 1.1rem;
+  color: #3d3429;
+  margin: 0;
+}
+
+.section {
+  margin-bottom: 2rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #e4dcd0;
+}
+
+.section h2 {
+  font-size: 1.15rem;
+  margin: 1.25rem 0 0.75rem;
+  font-weight: 600;
+}
+
+.section p {
+  margin: 0 0 0.85rem;
+}
+
+.section ul {
+  margin: 0.5rem 0 1rem;
+  padding-inline-start: 1.4rem;
+}
+
+.section li {
+  margin-bottom: 0.35rem;
+}
+
+.muted {
+  color: #6b5e4e;
+  font-size: 0.95rem;
+}
+
+.footer {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e4dcd0;
+  font-size: 0.85rem;
+  color: #6b5e4e;
+}
+
+.footer p {
   margin: 0;
 }
