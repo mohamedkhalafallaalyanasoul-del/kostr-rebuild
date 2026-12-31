@@ -2,7 +2,6 @@ import { z } from "zod";
 
 /**
  * Validation schemas for auth forms.
- * Not wired to any live form yet — prepared for Phase 1 Auth work.
  */
 
 export const loginSchema = z.object({
@@ -16,8 +15,8 @@ export const registerSchema = z
     email: z.string().email("Invalid email address"),
     password: z.string().min(8, "Password must be at least 8 characters"),
     confirmPassword: z.string(),
-    acceptTerms: z.literal(true, {
-      errorMap: () => ({ message: "You must accept the terms" })
+    acceptTerms: z.boolean().refine((v) => v === true, {
+      message: "You must accept the terms"
     })
   })
   .refine((data) => data.password === data.confirmPassword, {
