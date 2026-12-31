@@ -2,7 +2,8 @@ import Link from "next/link";
 import { createShipmentAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDirection } from "@/lib/locales";
-import { getMessages } from "@/lib/i18n/messages";\nimport { resolveLocale } from "@/lib/i18n/get-locale";
+import { getMessages } from "@/lib/i18n/messages";
+import { resolveLocale } from "@/lib/i18n/get-locale";
 
 export default async function NewShipmentPage({ searchParams }: { searchParams: Promise<{ error?: string; lang?: string }> }) {
   const { error, lang } = await searchParams;
