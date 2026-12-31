@@ -26,11 +26,13 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     .order("created_at", { ascending: false }).limit(100);
   const bookings = (data ?? []) as unknown as Booking[];
   const proofUrls = new Map<string, string>();
-  for (const booking of bookings) {
-    for (const proof of booking.booking_delivery_proofs ?? []) {
-      const { data: signed } = await supabase.storage.from("delivery-proofs").createSignedUrl(proof.object_path, 60);
-      if (signed?.signedUrl) proofUrls.set(proof.id, signed.signedUrl);
-    }
+  const proofs = bookings.flatMap((booking) => booking.booking_delivery_proofs ?? []);
+  const signedProofs = await Promise.all(proofs.map(async (proof) => {
+    const { data } = await supabase.storage.from("delivery-proofs").createSignedUrl(proof.object_path, 60);
+    return data?.signedUrl ? [proof.id, data.signedUrl] as const : null;
+  }));
+  for (const signed of signedProofs) {
+    if (signed) proofUrls.set(signed[0], signed[1]);
   }
   const locale = resolveLocale(params.lang);
   const en = locale === "en";
