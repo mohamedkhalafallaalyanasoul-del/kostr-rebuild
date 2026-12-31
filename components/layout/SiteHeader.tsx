@@ -24,6 +24,7 @@ export function SiteHeader({ locale, messages, pathname = "/" }: SiteHeaderProps
         </Link>
         <nav className="site-nav" aria-label="Main">
           <Link href={withLang("/trips", locale)}>{locale === "ar" ? "الرحلات" : "Trips"}</Link>
+          <Link href={withLang("/matches", locale)}>{locale === "ar" ? "المطابقات" : "Matches"}</Link>
           <Link href={withLang("/shipments", locale)}>{locale === "ar" ? "شحناتي" : "My shipments"}</Link>
           <Link href={withLang("/requests", locale)}>{locale === "ar" ? "الطلبات" : "Requests"}</Link>
           <Link href={withLang("/bookings", locale)}>{locale === "ar" ? "حجوزاتي" : "Bookings"}</Link>
