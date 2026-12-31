@@ -147,6 +147,7 @@ set search_path = ''
 as $$
 declare
   v_booking public.bookings%rowtype;
+  v_existing public.payment_intents%rowtype;
   v_id uuid;
 begin
   select * into v_booking
@@ -173,7 +174,16 @@ begin
   returning id into v_id;
 
   if v_id is null then
-    select id into v_id from public.payment_intents where idempotency_key = p_idempotency_key;
+    select * into v_existing
+    from public.payment_intents
+    where idempotency_key = p_idempotency_key;
+
+    if not found
+       or v_existing.booking_id <> v_booking.id
+       or v_existing.provider_code <> p_provider_code then
+      raise exception 'Idempotency key was already used for a different payment' using errcode = '22023';
+    end if;
+    v_id := v_existing.id;
   end if;
   return v_id;
 end;
@@ -214,6 +224,16 @@ begin
     'processed', now()
   )
   on conflict (provider_code, provider_event_id) do nothing;
+
+  if exists (
+    select 1
+    from public.payment_events pe
+    where pe.provider_code = v_payment.provider_code
+      and pe.provider_event_id = p_provider_event_id
+      and pe.payload ->> 'payment_intent_id' <> p_payment_intent_id::text
+  ) then
+    raise exception 'Provider event id was already used for another payment intent' using errcode = '22023';
+  end if;
 
   if v_payment.status = 'succeeded' then
     return v_payment.booking_id;
