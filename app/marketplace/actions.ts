@@ -40,6 +40,12 @@ function validOptionalDate(input: string): boolean {
   return !input || Number.isFinite(parseUtcDateTime(input).getTime());
 }
 
+function validOptionalFutureDate(input: string): boolean {
+  if (!input) return true;
+  const date = parseUtcDateTime(input);
+  return Number.isFinite(date.getTime()) && date.getTime() > Date.now();
+}
+
 export async function createTripAction(formData: FormData): Promise<void> {
   const originCountry = value(formData, "originCountry");
   const originCity = value(formData, "originCity");
@@ -109,7 +115,7 @@ export async function createShipmentAction(formData: FormData): Promise<void> {
     !confirmContentsKnown ||
     ![originCountry, originCity, destinationCountry, destinationCity, itemCategory, itemDescription].every((v) => validText(v, 500)) ||
     (originCountry === destinationCountry && originCity === destinationCity) ||
-    !validOptionalDate(requestedHandoverAt) ||
+    !validOptionalFutureDate(requestedHandoverAt) ||
     !Number.isFinite(weightKg) || weightKg <= 0 || weightKg > 500 ||
     (declaredValue !== null && (!Number.isFinite(declaredValue) || declaredValue < 0)) ||
     !/^[A-Z]{3}$/.test(currencyCode)
