@@ -14,11 +14,13 @@ async function runScheduledMaintenance(request: Request) {
       supabase.rpc("refresh_ad_campaign_statuses")
     ]);
     if (expiry.error || campaigns.error) {
-      return Response.json({
-        error: "Scheduled maintenance failed",
-        bookingExpiry: expiry.error?.message,
-        campaignRefresh: campaigns.error?.message
-      }, { status: 500 });
+      // Keep database/provider diagnostics in server logs; never expose internal
+      // RPC names, schema details, or database messages through a public endpoint.
+      console.error("KOSTR scheduled maintenance failed", {
+        bookingExpiry: expiry.error?.code ?? "unknown",
+        campaignRefresh: campaigns.error?.code ?? "unknown"
+      });
+      return Response.json({ error: "Scheduled maintenance failed" }, { status: 500 });
     }
     return Response.json({
       expiredBookings: expiry.data ?? 0,
