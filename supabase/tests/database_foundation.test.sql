@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(28);
+select extensions.plan(29);
 
 select extensions.has_table('public', 'profiles', 'profiles table exists');
 select extensions.has_table('public', 'user_roles', 'user roles table exists');
@@ -67,6 +67,11 @@ select extensions.ok(
 select extensions.ok(
   exists (select 1 from storage.buckets where id = 'identity-documents' and public = false),
   'identity document bucket is private'
+);
+
+select extensions.ok(
+  exists (select 1 from storage.buckets where id = 'dispute-evidence' and public = false),
+  'dispute evidence bucket is private'
 );
 
 select * from extensions.finish();
