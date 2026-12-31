@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { logoutAction } from "@/app/auth/actions";
@@ -5,7 +6,12 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { defaultLocale, getDirection } from "@/lib/locales";
 import { getMessages } from "@/lib/i18n/messages";
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams
+}: {
+  searchParams: Promise<{ created?: string }>;
+}) {
+  const { created } = await searchParams;
   let email = "";
   let fullName = "";
 
@@ -15,10 +21,7 @@ export default async function DashboardPage() {
       data: { user }
     } = await supabase.auth.getUser();
 
-    if (!user) {
-      redirect("/login");
-    }
-
+    if (!user) redirect("/login");
     email = user.email ?? "";
     fullName =
       (user.user_metadata?.full_name as string | undefined) ??
@@ -36,16 +39,28 @@ export default async function DashboardPage() {
     <main className="home" dir={dir} lang={locale}>
       <SiteHeader locale={locale} messages={messages} pathname="/dashboard" />
       <h1>{messages.dashboardTitle}</h1>
-      <p>
-        {messages.dashboardWelcome}
-        {fullName ? `، ${fullName}` : ""}.
-      </p>
+      <p>{messages.dashboardWelcome}{fullName ? `، ${fullName}` : ""}.</p>
       {email ? <p className="muted">{email}</p> : null}
-      <p>{messages.dashboardHint}</p>
+      {created ? <p className="form-success">{created === "trip" ? "تم نشر الرحلة." : "تم نشر الشحنة."}</p> : null}
+
+      <section className="section">
+        <h2>ابدأ على KOSTR</h2>
+        <p>اختر الدور المناسب لك وانشر بيانات حقيقية لتبدأ المطابقة بين المرسلين والمسافرين.</p>
+        <div className="action-grid">
+          <Link className="action-card" href="/trips/new">
+            <strong>أنا مسافر</strong>
+            <span>انشر رحلتك والوزن المتاح في أمتعتك.</span>
+          </Link>
+          <Link className="action-card" href="/shipments/new">
+            <strong>أريد إرسال شحنة</strong>
+            <span>أضف تفاصيل الشحنة ومسارها ووزنها.</span>
+          </Link>
+        </div>
+      </section>
+
+      <p className="muted">{messages.dashboardHint}</p>
       <form action={logoutAction}>
-        <button type="submit" className="btn">
-          {messages.navLogout}
-        </button>
+        <button type="submit" className="btn">{messages.navLogout}</button>
       </form>
     </main>
   );
