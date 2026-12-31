@@ -294,3 +294,74 @@ end;
 $$;
 revoke all on function public.confirm_payment_intent(uuid, text) from public, anon, authenticated;
 grant execute on function public.confirm_payment_intent(uuid, text) to service_role;
+
+
+-- Record a provider-declared failure without pretending the booking was paid.
+create or replace function public.fail_payment_intent(
+  p_payment_intent_id uuid,
+  p_provider_event_id text,
+  p_failure_reason text default 'Payment was not completed'
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_payment public.payment_intents%rowtype;
+  v_booking public.bookings%rowtype;
+begin
+  select * into v_payment
+  from public.payment_intents
+  where id = p_payment_intent_id
+  for update;
+
+  if not found then
+    raise exception 'Payment intent not found' using errcode = '22023';
+  end if;
+
+  if exists (
+    select 1 from public.payment_events pe
+    where pe.provider_code = v_payment.provider_code
+      and pe.provider_event_id = p_provider_event_id
+      and pe.payload ->> 'payment_intent_id' <> p_payment_intent_id::text
+  ) then
+    raise exception 'Provider event id was already used for another payment intent' using errcode = '22023';
+  end if;
+
+  insert into public.payment_events (
+    provider_code, provider_event_id, event_type, payload, processing_status, processed_at
+  ) values (
+    v_payment.provider_code, p_provider_event_id, 'payment_failed',
+    jsonb_build_object('payment_intent_id', p_payment_intent_id, 'reason', left(coalesce(p_failure_reason, ''), 1000)),
+    'processed', now()
+  )
+  on conflict (provider_code, provider_event_id) do nothing;
+
+  if v_payment.status = 'failed' then
+    return v_payment.booking_id;
+  end if;
+  if v_payment.status <> 'pending' then
+    raise exception 'Payment intent is not pending' using errcode = '22023';
+  end if;
+
+  update public.payment_intents
+  set status = 'failed'
+  where id = v_payment.id;
+
+  select * into v_booking
+  from public.bookings
+  where id = v_payment.booking_id;
+
+  if found then
+    insert into public.notifications (user_id, notification_type, title, body, target_path)
+    values
+      (v_booking.sender_id, 'payment_failed', 'لم يكتمل الدفع', 'لم يتم تأكيد الدفع. يمكنك مراجعة الحجز والمحاولة مجددًا إذا كان متاحًا.', '/bookings'),
+      (v_booking.traveler_id, 'payment_failed', 'لم يكتمل الدفع', 'لم يتم تأكيد الدفع للحجز.', '/bookings');
+  end if;
+
+  return v_payment.booking_id;
+end;
+$$;
+revoke all on function public.fail_payment_intent(uuid, text, text) from public, anon, authenticated;
+grant execute on function public.fail_payment_intent(uuid, text, text) to service_role;
