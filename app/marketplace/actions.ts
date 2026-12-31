@@ -476,3 +476,58 @@ export async function reviewAdCampaignAction(formData: FormData): Promise<void> 
   if (error) redirect("/admin?error=campaign");
   redirect("/admin?updated=campaign");
 }
+
+
+export async function reviewVerificationAction(formData: FormData): Promise<void> {
+  const verificationId = value(formData, "verificationId");
+  const decision = value(formData, "decision");
+  const note = value(formData, "note");
+  if (!/^[0-9a-f-]{36}$/i.test(verificationId) ||
+      !["approved", "rejected", "requires_resubmission"].includes(decision) || note.length > 1000) {
+    redirect("/admin?error=verification");
+  }
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.rpc("review_user_verification", {
+    p_verification_id: verificationId, p_decision: decision, p_note: note
+  });
+  if (error) redirect("/admin?error=verification");
+  redirect("/admin?updated=verification");
+}
+
+export async function moderateReviewAction(formData: FormData): Promise<void> {
+  const reviewId = value(formData, "reviewId");
+  const decision = value(formData, "decision");
+  const note = value(formData, "note");
+  if (!/^[0-9a-f-]{36}$/i.test(reviewId) || !["publish", "hide"].includes(decision) || note.length > 1000) {
+    redirect("/admin?error=review");
+  }
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.rpc("moderate_review", {
+    p_review_id: reviewId, p_publish: decision === "publish", p_note: note
+  });
+  if (error) redirect("/admin?error=review");
+  redirect("/admin?updated=review");
+}
+
+export async function resolveDisputeAction(formData: FormData): Promise<void> {
+  const disputeId = value(formData, "disputeId");
+  const decision = value(formData, "decision");
+  const resolution = value(formData, "resolution");
+  if (!/^[0-9a-f-]{36}$/i.test(disputeId) ||
+      !["under_review", "resolved", "rejected"].includes(decision) ||
+      resolution.length < 5 || resolution.length > 5000) {
+    redirect("/admin?error=dispute");
+  }
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.rpc("resolve_booking_dispute", {
+    p_dispute_id: disputeId, p_decision: decision, p_resolution: resolution
+  });
+  if (error) redirect("/admin?error=dispute");
+  redirect("/admin?updated=dispute");
+}
