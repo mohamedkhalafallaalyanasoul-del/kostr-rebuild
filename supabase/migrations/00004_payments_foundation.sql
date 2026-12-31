@@ -150,6 +150,11 @@ declare
   v_existing public.payment_intents%rowtype;
   v_id uuid;
 begin
+  -- Shared per-booking lock serializes payment creation, confirmation, and expiry.
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(p_booking_id::text, 0)
+  );
+
   select * into v_booking
   from public.bookings
   where id = p_booking_id
@@ -208,7 +213,20 @@ declare
   v_booking public.bookings%rowtype;
   v_rate numeric;
   v_commission numeric;
+  v_booking_id uuid;
 begin
+  select booking_id into v_booking_id
+  from public.payment_intents
+  where id = p_payment_intent_id;
+
+  if not found then
+    raise exception 'Payment intent not found' using errcode = '22023';
+  end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(v_booking_id::text, 0)
+  );
+
   select * into v_payment
   from public.payment_intents
   where id = p_payment_intent_id
@@ -316,7 +334,20 @@ as $$
 declare
   v_payment public.payment_intents%rowtype;
   v_booking public.bookings%rowtype;
+  v_booking_id uuid;
 begin
+  select booking_id into v_booking_id
+  from public.payment_intents
+  where id = p_payment_intent_id;
+
+  if not found then
+    raise exception 'Payment intent not found' using errcode = '22023';
+  end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(v_booking_id::text, 0)
+  );
+
   select * into v_payment
   from public.payment_intents
   where id = p_payment_intent_id
