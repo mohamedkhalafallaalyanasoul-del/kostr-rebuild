@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(60);
+select extensions.plan(66);
 
 select extensions.has_table('public', 'profiles', 'profiles table exists');
 select extensions.has_table('public', 'user_roles', 'user roles table exists');
@@ -32,10 +32,11 @@ select extensions.has_table('public', 'ad_campaign_events', 'advertising analyti
 select extensions.has_table('public', 'admin_audit_logs', 'admin audit log table exists');
 select extensions.has_table('public', 'booking_milestones', 'booking milestones table exists');
 select extensions.has_table('public', 'tracking_events', 'tracking events table exists');
+select extensions.has_table('public', 'booking_delivery_proofs', 'booking delivery proof metadata table exists');
 
 select extensions.ok(
   (
-    select count(*) = 29
+    select count(*) = 30
     from pg_catalog.pg_class c
     join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public'
@@ -48,7 +49,7 @@ select extensions.ok(
         'payment_events', 'platform_commissions', 'payouts', 'payment_refunds',
         'user_verifications', 'prohibited_item_categories', 'reviews', 'disputes', 'dispute_evidence',
         'agencies', 'advertising_campaigns', 'ad_campaign_events', 'admin_audit_logs',
-        'booking_milestones', 'tracking_events'
+        'booking_milestones', 'tracking_events', 'booking_delivery_proofs'
       ])
       and c.relrowsecurity
   ),
@@ -179,6 +180,26 @@ select extensions.ok(
 select extensions.ok(
   not pg_catalog.has_column_privilege('authenticated', 'public.shipments', 'moderation_status', 'UPDATE'),
   'senders cannot self-approve shipments by changing moderation status'
+);
+select extensions.ok(
+  pg_catalog.has_table_privilege('authenticated', 'public.booking_delivery_proofs', 'SELECT'),
+  'booking parties can read delivery proof metadata through RLS'
+);
+select extensions.ok(
+  pg_catalog.has_table_privilege('authenticated', 'public.booking_delivery_proofs', 'INSERT'),
+  'booking parties can submit delivery proof metadata through RLS'
+);
+select extensions.ok(
+  not pg_catalog.has_table_privilege('anon', 'public.booking_delivery_proofs', 'SELECT'),
+  'anonymous users cannot read delivery proof metadata'
+);
+select extensions.ok(
+  exists (select 1 from storage.buckets where id = 'delivery-proofs' and public = false),
+  'delivery proof storage bucket is private'
+);
+select extensions.ok(
+  exists (select 1 from pg_catalog.pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'Booking parties can upload private delivery proof objects'),
+  'private delivery proof uploads are guarded by a storage RLS policy'
 );
 
 select * from extensions.finish();
