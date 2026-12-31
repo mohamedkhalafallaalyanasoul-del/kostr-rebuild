@@ -149,6 +149,7 @@ declare
   v_booking public.bookings%rowtype;
   v_existing public.payment_intents%rowtype;
   v_id uuid;
+  v_timeout_minutes integer;
 begin
   -- Shared per-booking lock serializes payment creation, confirmation, and expiry.
   perform pg_catalog.pg_advisory_xact_lock(
@@ -163,6 +164,16 @@ begin
   if not found or v_booking.status <> 'awaiting_payment' then
     raise exception 'Booking is not awaiting payment' using errcode = '22023';
   end if;
+
+  select coalesce((setting_value #>> '{}')::integer, 60)
+  into v_timeout_minutes
+  from public.platform_settings
+  where setting_key = 'booking_payment_timeout_minutes';
+  v_timeout_minutes := greatest(5, least(coalesce(v_timeout_minutes, 60), 10080));
+  if v_booking.created_at <= now() - pg_catalog.make_interval(mins => v_timeout_minutes) then
+    raise exception 'Booking payment window has expired' using errcode = '22023';
+  end if;
+
   if length(btrim(coalesce(p_provider_code, ''))) < 2
      or length(btrim(coalesce(p_provider_intent_id, ''))) = 0
      or length(btrim(coalesce(p_idempotency_key, ''))) < 8
