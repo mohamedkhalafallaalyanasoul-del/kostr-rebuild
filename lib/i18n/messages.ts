@@ -48,12 +48,12 @@ const ar: Messages = {
     "المسافر ينشر رحلته والوزن المتاح. المرسل يبحث عن رحلة مناسبة ويرسل طلبًا. بعد الاتفاق يتم الحجز والمتابعة والتقييم داخل المنصة.",
   statusTitle: "حالة المشروع الحالية",
   statusIntro:
-    "التسجيل والدخول مهيآن عبر Supabase. أُضيف أساس قاعدة بيانات الرحلات والشحنات والحجوزات، لكن واجهات السوق واختبارات قاعدة البيانات ما زالت قيد التنفيذ.",
+    "التسجيل والدخول والملف الشخصي مهيأة عبر Supabase. أُضيفت صفحات الرحلات والشحنات والطلبات والعروض والحجوزات والمحادثات والإشعارات، لكن اختبار قاعدة البيانات الفعلية والتتبع والدفع ما زالت مطلوبة.",
   statusItems: [
     "التسجيل وتسجيل الدخول متوفران",
     "أُضيفت جداول الرحلات والشحنات والطلبات والعروض والحجوزات في فرع التطوير",
-    "لم تُربط واجهات السوق بقاعدة البيانات ولم تُختبر migrations بعد",
-    "الدفع والمحادثات والتتبع والتقييمات لم تُنفذ بعد"
+    "واجهات السوق الأساسية مرتبطة بعمليات Supabase، لكن migrations لم تُختبر على مشروع فعلي بعد",
+    "الدفع والتتبع والتقييمات والنزاعات لم تُنفذ بعد"
   ],
   statusNext:
     "الخطوة التالية: اختبار قاعدة البيانات وصلاحياتها، ثم ربط صفحات الرحلات والشحنات والطلبات والحجوزات.",
@@ -83,7 +83,7 @@ const ar: Messages = {
   dashboardTitle: "لوحة التحكم",
   dashboardWelcome: "مرحبًا",
   dashboardHint:
-    "حسابك متاح. أساس قاعدة بيانات السوق أُضيف في فرع التطوير، وواجهات الرحلات والشحنات وربطها بالخدمات ما زالت قيد البناء."
+    "حسابك متاح. نُفذت واجهات الرحلات والشحنات والطلبات والعروض والحجوزات والمحادثات والإشعارات في فرع التطوير، وما زالت اختبارات قاعدة البيانات والدفع والتتبع مطلوبة."
 };
 
 const en: Messages = {
@@ -130,7 +130,7 @@ const en: Messages = {
   dashboardTitle: "Dashboard",
   dashboardWelcome: "Welcome",
   dashboardHint:
-    "Your account is available. The marketplace database foundation is on the development branch; trip and shipment screens and service integration are still being built."
+    "Your account is available. Marketplace publishing, requests, offers, bookings, private booking chat, and notifications are present on the development branch; database integration tests and payment/tracking remain outstanding."
 };
 
 const dictionaries: Record<Locale, Messages> = {
