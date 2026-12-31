@@ -26,14 +26,15 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   const rows = (data ?? []) as unknown as RequestRow[];
   const locale = resolveLocale(params.lang);
   const messages = getMessages(locale);
+  const en = locale === "en";
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
       <SiteHeader locale={locale} messages={messages} pathname="/requests" />
       <p className="mark">REQUESTS & OFFERS</p>
-      <h1>الطلبات والعروض</h1>
-      {params.created ? <p className="form-success">تم تسجيل العملية بنجاح.</p> : null}
-      {params.error ? <p className="form-error">تعذرت العملية. تحقق من حالة الطلب والعرض وصلاحيات الحساب.</p> : null}
-      {rows.length === 0 ? <p className="section">لا توجد طلبات مرتبطة بحسابك حتى الآن.</p> : null}
+      <h1>{en ? "Requests and offers" : "الطلبات والعروض"}</h1>
+      {params.created ? <p className="form-success">{en ? "Action completed successfully." : "تم تسجيل العملية بنجاح."}</p> : null}
+      {params.error ? <p className="form-error">{en ? "Action failed. Check the request, offer status, and account permissions." : "تعذرت العملية. تحقق من حالة الطلب والعرض وصلاحيات الحساب."}</p> : null}
+      {rows.length === 0 ? <p className="section">{en ? "There are no requests linked to your account yet." : "لا توجد طلبات مرتبطة بحسابك حتى الآن."}</p> : null}
       {rows.map((request) => {
         const shipment = request.shipments;
         const trip = request.trips;
@@ -42,26 +43,26 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
         return (
           <article className="market-card" key={request.id}>
             <h2>{shipment?.origin_city ?? "—"} ← {shipment?.destination_city ?? "—"}</h2>
-            <p>الشحنة: {shipment?.item_category ?? "—"} · {shipment?.weight_kg ?? "—"} كجم</p>
-            <p>الرحلة: {trip?.origin_city ?? "—"} ← {trip?.destination_city ?? "—"}</p>
-            <p>حالة الطلب: {request.status}</p>
-            {request.message ? <p>رسالة المرسل: {request.message}</p> : null}
+            <p>{en ? "Shipment:" : "الشحنة:"} {shipment?.item_category ?? "—"} · {shipment?.weight_kg ?? "—"} كجم</p>
+            <p>{en ? "Trip:" : "الرحلة:"} {trip?.origin_city ?? "—"} ← {trip?.destination_city ?? "—"}</p>
+            <p>{en ? "Request status:" : "حالة الطلب:"} {request.status}</p>
+            {request.message ? <p>{en ? "Sender message:" : "رسالة المرسل:"} {request.message}</p> : null}
             {isTraveler && request.status === "pending" && !offers.some((offer) => offer.status === "pending") ? (
               <form action={createOfferAction} className="auth-form compact-form">
                 <input type="hidden" name="requestId" value={request.id} />
-                <label className="field">قيمة العرض ({trip?.currency_code ?? ""})<input name="amount" type="number" min="0" step="0.01" required /></label>
-                <label className="field">رسالة (اختياري)<textarea name="message" rows={2} maxLength={1000} /></label>
-                <button className="btn primary" type="submit">إرسال عرض</button>
+                <label className="field">{en ? "Offer amount (" : "قيمة العرض ("}{trip?.currency_code ?? ""})<input name="amount" type="number" min="0" step="0.01" required /></label>
+                <label className="field">{en ? "Message (optional)" : "رسالة (اختياري)"}<textarea name="message" rows={2} maxLength={1000} /></label>
+                <button className="btn primary" type="submit">{en ? "Send offer" : "إرسال عرض"}</button>
               </form>
             ) : null}
             {offers.map((offer) => (
               <div className="offer-row" key={offer.id}>
-                <p>عرض: {offer.amount} {offer.currency_code} · الحالة: {offer.status}</p>
+                <p>{en ? "Offer:" : "عرض:"} {offer.amount} {offer.currency_code} · {en ? "Status:" : "الحالة:"} {offer.status}</p>
                 {offer.message ? <p>{offer.message}</p> : null}
                 {!isTraveler && request.status === "pending" && offer.status === "pending" ? (
                   <form action={acceptOfferAction}>
                     <input type="hidden" name="offerId" value={offer.id} />
-                    <button className="btn primary" type="submit">قبول العرض وإنشاء حجز بانتظار الدفع</button>
+                    <button className="btn primary" type="submit">{en ? "Accept offer and create booking awaiting payment" : "قبول العرض وإنشاء حجز بانتظار الدفع"}</button>
                   </form>
                 ) : null}
               </div>
@@ -69,7 +70,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
           </article>
         );
       })}
-      <Link href="/trips">تصفح الرحلات</Link>
+      <Link href="/trips">{en ? "Browse trips" : "تصفح الرحلات"}</Link>
     </main>
   );
 }
