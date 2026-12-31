@@ -170,3 +170,43 @@ from public.conversations c
 join public.bookings b on b.id = c.booking_id
 cross join lateral (values (b.sender_id), (b.traveler_id)) as parties(user_id)
 on conflict (conversation_id, user_id) do nothing;
+
+
+-- Notify the other booking party when a new private message arrives.
+create or replace function public.notify_message_recipient()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_recipient_id uuid;
+begin
+  select case
+    when b.sender_id = new.sender_id then b.traveler_id
+    when b.traveler_id = new.sender_id then b.sender_id
+    else null
+  end
+  into v_recipient_id
+  from public.conversations c
+  join public.bookings b on b.id = c.booking_id
+  where c.id = new.conversation_id;
+
+  if v_recipient_id is not null then
+    insert into public.notifications (user_id, notification_type, title, body, target_path)
+    values (
+      v_recipient_id,
+      'new_message',
+      'رسالة جديدة في محادثة الحجز',
+      'لديك رسالة جديدة من الطرف الآخر.',
+      '/messages/' || new.conversation_id::text
+    );
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.notify_message_recipient() from public, anon, authenticated;
+create trigger messages_notify_other_party
+  after insert on public.messages
+  for each row execute function public.notify_message_recipient();
