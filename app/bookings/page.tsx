@@ -14,6 +14,12 @@ type Booking = {
   shipments: { item_category: string; origin_city: string; destination_city: string } | null;
   tracking_events: { id: number; event_type: string; country: string | null; city: string | null; description: string; created_at: string }[] | null;
   booking_delivery_proofs: { id: string; proof_type: string; object_path: string; file_name: string; created_at: string; note: string }[] | null;
+  booking_milestones: {
+    sender_handover_at: string | null;
+    traveler_handover_at: string | null;
+    traveler_delivery_at: string | null;
+    sender_received_at: string | null;
+  }[] | null;
 };
 
 export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ lang?: string; error?: string; updated?: string }> }) {
@@ -22,7 +28,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const { data } = await supabase.from("bookings")
-    .select("id,sender_id,traveler_id,status,weight_kg,amount,currency_code,created_at,trips(origin_city,destination_city,departure_at),shipments(item_category,origin_city,destination_city),tracking_events(id,event_type,country,city,description,created_at),booking_delivery_proofs(id,proof_type,object_path,file_name,created_at,note)")
+    .select("id,sender_id,traveler_id,status,weight_kg,amount,currency_code,created_at,trips(origin_city,destination_city,departure_at),shipments(item_category,origin_city,destination_city),tracking_events(id,event_type,country,city,description,created_at),booking_delivery_proofs(id,proof_type,object_path,file_name,created_at,note),booking_milestones(sender_handover_at,traveler_handover_at,traveler_delivery_at,sender_received_at)")
     .order("created_at", { ascending: false }).limit(100);
   const bookings = (data ?? []) as unknown as Booking[];
   const proofUrls = new Map<string, string>();
@@ -54,6 +60,27 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
           <p>{en ? "Status" : "الحالة"}: <strong>{booking.status}</strong></p>
           {booking.trips?.departure_at ? <p>{en ? "Departure" : "المغادرة"}: {new Date(booking.trips.departure_at).toLocaleString(en ? "en" : "ar")}</p> : null}
           <p className="muted">{en ? "Booking ID" : "رقم الحجز"}: {booking.id}</p>
+          {(() => {
+            const milestone = booking.booking_milestones?.[0];
+            if (!milestone) return null;
+            const items = [
+              [en ? "Sender handover" : "تسليم المرسل", milestone.sender_handover_at],
+              [en ? "Traveler handover" : "استلام المسافر", milestone.traveler_handover_at],
+              [en ? "Traveler delivery" : "تسليم المسافر", milestone.traveler_delivery_at],
+              [en ? "Sender receipt" : "استلام المرسل", milestone.sender_received_at]
+            ] as const;
+            return (
+              <section className="tracking-history" aria-label={en ? "Booking confirmations" : "تأكيدات الحجز"}>
+                <h3>{en ? "Confirmation milestones" : "مراحل التأكيد"}</h3>
+                {items.map(([label, timestamp]) => (
+                  <p key={label}>
+                    <strong>{timestamp ? "✓" : "○"} {label}</strong>
+                    {timestamp ? ` · ${new Date(timestamp).toLocaleString(en ? "en" : "ar")}` : ` · ${en ? "Waiting for confirmation" : "بانتظار التأكيد"}`}
+                  </p>
+                ))}
+              </section>
+            );
+          })()}
 
           {booking.status === "awaiting_payment" ? (
             <form action={cancelUnpaidBookingAction} className="auth-form compact-form">
