@@ -1,47 +1,99 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { confirmBookingHandoverAction, confirmBookingDeliveryAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDirection } from "@/lib/locales";
 import { getMessages } from "@/lib/i18n/messages";
 import { resolveLocale } from "@/lib/i18n/get-locale";
 
 type Booking = {
-  id: string; status: string; weight_kg: number; amount: number;
-  currency_code: string; created_at: string;
+  id: string; sender_id: string; traveler_id: string; status: string;
+  weight_kg: number; amount: number; currency_code: string; created_at: string;
   trips: { origin_city: string; destination_city: string; departure_at: string } | null;
   shipments: { item_category: string; origin_city: string; destination_city: string } | null;
+  tracking_events: { id: number; event_type: string; country: string | null; city: string | null; description: string; created_at: string }[] | null;
 };
 
-export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
-  const { lang } = await searchParams;
+export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ lang?: string; error?: string; updated?: string }> }) {
+  const params = await searchParams;
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const { data } = await supabase.from("bookings")
-    .select("id,status,weight_kg,amount,currency_code,created_at,trips(origin_city,destination_city,departure_at),shipments(item_category,origin_city,destination_city)")
+    .select("id,sender_id,traveler_id,status,weight_kg,amount,currency_code,created_at,trips(origin_city,destination_city,departure_at),shipments(item_category,origin_city,destination_city),tracking_events(id,event_type,country,city,description,created_at)")
     .order("created_at", { ascending: false }).limit(100);
   const bookings = (data ?? []) as unknown as Booking[];
-  const locale = resolveLocale(lang);
+  const locale = resolveLocale(params.lang);
+  const en = locale === "en";
   const messages = getMessages(locale);
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
       <SiteHeader locale={locale} messages={messages} pathname="/bookings" />
-      <p className="mark">BOOKINGS</p>
-      <h1>حجوزاتي</h1>
-      <p className="muted">تظهر هنا الحجوزات الناتجة عن قبول العروض. حالة «بانتظار الدفع» لا تعني أن الدفع تم أو أن الأموال محفوظة لدى المنصة.</p>
-      {bookings.length === 0 ? <p className="section">لا توجد حجوزات حتى الآن.</p> : null}
+      <p className="mark">BOOKINGS & TRACKING</p>
+      <h1>{en ? "My bookings" : "حجوزاتي"}</h1>
+      <p className="muted">{en ? "Awaiting payment does not mean payment has been made or funds are held by KOSTR. Handover and delivery are confirmed by both booking parties." : "حالة «بانتظار الدفع» لا تعني أن الدفع تم أو أن الأموال محفوظة لدى المنصة. يتطلب تأكيد الاستلام والتسليم تأكيد طرفي الحجز."}</p>
+      {params.updated ? <p className="form-success">{en ? "Booking milestone saved." : "تم تسجيل تحديث الحجز."}</p> : null}
+      {params.error ? <p className="form-error">{en ? "Could not update the booking. Check its status and your role." : "تعذر تحديث الحجز. تحقق من حالته وصلاحيات حسابك."}</p> : null}
+      {bookings.length === 0 ? <p className="section">{en ? "No bookings yet." : "لا توجد حجوزات حتى الآن."}</p> : null}
       {bookings.map((booking) => (
         <article className="market-card" key={booking.id}>
           <h2>{booking.trips?.origin_city ?? "—"} ← {booking.trips?.destination_city ?? "—"}</h2>
-          <p>الشحنة: {booking.shipments?.item_category ?? "—"}</p>
-          <p>الوزن: {booking.weight_kg} كجم · القيمة المتفق عليها: {booking.amount} {booking.currency_code}</p>
-          <p>الحالة: <strong>{booking.status}</strong></p>
-          {booking.trips?.departure_at ? <p>المغادرة: {new Date(booking.trips.departure_at).toLocaleString("ar")}</p> : null}
-          <p className="muted">رقم الحجز: {booking.id}</p>
+          <p>{en ? "Shipment" : "الشحنة"}: {booking.shipments?.item_category ?? "—"}</p>
+          <p>{en ? "Weight" : "الوزن"}: {booking.weight_kg} kg · {en ? "Agreed amount" : "القيمة المتفق عليها"}: {booking.amount} {booking.currency_code}</p>
+          <p>{en ? "Status" : "الحالة"}: <strong>{booking.status}</strong></p>
+          {booking.trips?.departure_at ? <p>{en ? "Departure" : "المغادرة"}: {new Date(booking.trips.departure_at).toLocaleString(en ? "en" : "ar")}</p> : null}
+          <p className="muted">{en ? "Booking ID" : "رقم الحجز"}: {booking.id}</p>
+
+          {["confirmed", "ready_for_handover"].includes(booking.status) ? (
+            <form action={confirmBookingHandoverAction} className="auth-form compact-form">
+              <input type="hidden" name="bookingId" value={booking.id} />
+              <h3>{en ? "Confirm handover" : "تأكيد تسليم الشحنة للمسافر"}</h3>
+              <p className="muted">{en ? "Both sender and traveler must confirm. The shipment then moves to in transit." : "يجب أن يؤكد المرسل والمسافر معًا. بعد ذلك تنتقل الشحنة إلى حالة قيد النقل."}</p>
+              <label className="field">{en ? "Country (optional)" : "الدولة (اختياري)"}<input name="country" maxLength={120} /></label>
+              <label className="field">{en ? "City (optional)" : "المدينة (اختياري)"}<input name="city" maxLength={120} /></label>
+              <label className="field">{en ? "Note" : "ملاحظة"}<textarea name="note" rows={2} maxLength={1500} /></label>
+              <button className="btn primary" type="submit">{en ? "Confirm handover" : "تأكيد التسليم"}</button>
+            </form>
+          ) : null}
+
+          {booking.status === "in_progress" && booking.traveler_id === user.id ? (
+            <form action={confirmBookingDeliveryAction} className="auth-form compact-form">
+              <input type="hidden" name="bookingId" value={booking.id} />
+              <h3>{en ? "Confirm delivery to recipient" : "تأكيد تسليم الشحنة للمستلم"}</h3>
+              <label className="field">{en ? "Country (optional)" : "الدولة (اختياري)"}<input name="country" maxLength={120} /></label>
+              <label className="field">{en ? "City (optional)" : "المدينة (اختياري)"}<input name="city" maxLength={120} /></label>
+              <label className="field">{en ? "Delivery note" : "ملاحظة التسليم"}<textarea name="note" rows={2} maxLength={1500} /></label>
+              <button className="btn primary" type="submit">{en ? "Confirm delivery" : "تأكيد التسليم"}</button>
+            </form>
+          ) : null}
+
+          {booking.status === "delivered" && booking.sender_id === user.id ? (
+            <form action={confirmBookingDeliveryAction} className="auth-form compact-form">
+              <input type="hidden" name="bookingId" value={booking.id} />
+              <h3>{en ? "Confirm receipt" : "تأكيد استلام الشحنة"}</h3>
+              <p className="muted">{en ? "Confirm only after the recipient has received the shipment." : "أكد الاستلام بعد وصول الشحنة إلى المستلم فعليًا."}</p>
+              <label className="field">{en ? "Receipt note" : "ملاحظة الاستلام"}<textarea name="note" rows={2} maxLength={1500} /></label>
+              <button className="btn primary" type="submit">{en ? "Confirm receipt and complete booking" : "تأكيد الاستلام وإكمال الحجز"}</button>
+            </form>
+          ) : null}
+
+          {(booking.tracking_events ?? []).length > 0 ? (
+            <section className="tracking-history">
+              <h3>{en ? "Tracking history" : "سجل التتبع"}</h3>
+              {(booking.tracking_events ?? []).map((event) => (
+                <div className="tracking-event" key={event.id}>
+                  <strong>{event.event_type}</strong>
+                  <span>{[event.city, event.country].filter(Boolean).join(", ")}</span>
+                  {event.description ? <p>{event.description}</p> : null}
+                  <small>{new Date(event.created_at).toLocaleString(en ? "en" : "ar")}</small>
+                </div>
+              ))}
+            </section>
+          ) : null}
         </article>
       ))}
-      <Link href="/requests">العودة إلى الطلبات والعروض</Link>
+      <Link href="/requests">{en ? "Back to requests and offers" : "العودة إلى الطلبات والعروض"}</Link>
     </main>
   );
 }
