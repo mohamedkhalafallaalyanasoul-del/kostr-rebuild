@@ -23,7 +23,7 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
     .eq("status", "published").gt("departure_at", new Date().toISOString());
   if (origin.trim()) tripQuery = tripQuery.ilike("origin_city", `%${origin.trim().slice(0, 80)}%`);
   if (destination.trim()) tripQuery = tripQuery.ilike("destination_city", `%${destination.trim().slice(0, 80)}%`);
-  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(after)) tripQuery = tripQuery.gte("departure_at", `${after}T00:00:00Z`);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(after)) tripQuery = tripQuery.gte("departure_at", `${after}T00:00:00Z`);
   const { data: tripRows } = await tripQuery.order("departure_at", { ascending: true }).limit(100);
   let shipmentRows: { id: string; origin_city: string; destination_city: string; weight_kg: number }[] = [];
   if (user) {
