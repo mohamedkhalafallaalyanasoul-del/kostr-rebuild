@@ -1,9 +1,13 @@
-# Database outline (Phase 1 preparation)
+# Database implementation status
 
-This file describes the intended schema for later phases.  
-**No migrations have been applied yet.** Tables do not exist in any Supabase project linked to this repository.
+The repository contains versioned Supabase migrations. A committed migration is not proof that it has been applied to a Supabase project; deployment state must be checked separately.
 
-## Core tables (planned)
+## Migrations
+
+- `00001_profiles.sql` — creates the profile table, own-row RLS policies, a restricted set of client-updatable columns, and the auth-user profile trigger.
+- The duplicate `00001_profiles_placeholder.sql` was removed from the Phase 2 branch because two files with the same migration version can break migration ordering.
+
+## Planned schema domains
 
 ### Identity & users
 - `profiles` — extends `auth.users`
@@ -34,7 +38,7 @@ This file describes the intended schema for later phases.
 - `messages`
 - `message_attachments`
 
-### Payments (Phase 4+)
+### Payments (later phase)
 - `payments`
 - `payment_events`
 - `payment_refunds`
@@ -60,16 +64,18 @@ This file describes the intended schema for later phases.
 - `platform_settings`
 - `admin_audit_logs`
 
-## Rules for future migrations
+## Non-negotiable database rules
 
-1. Every change goes into `supabase/migrations/`.
-2. RLS must be enabled on every table that holds user data.
-3. Policies must be tested, not only written.
-4. Capacity reservation on trips must be atomic (prevent double-booking).
-5. Never store sensitive document images in public buckets.
+1. Enable RLS on every table exposed through the Supabase API.
+2. Test policies with multiple authenticated identities and the anon role.
+3. Reserve trip capacity atomically in a database transaction; never rely on a client-side availability check.
+4. Keep identity and verification decisions server-controlled.
+5. Store private identity documents only in private storage buckets with narrow access policies.
+6. Do not represent a payment as escrow or insured unless the selected provider and applicable legal arrangements actually support that claim.
 
-## Current status
+## Verification still required
 
-- Supabase clients exist in `lib/supabase/`.
-- Environment variables are documented in `.env.example`.
-- No tables, no RLS policies, no seed data yet.
+- Apply migrations to a disposable Supabase project and verify a clean migration run.
+- Test signup-trigger behavior and profile permissions as authenticated and anonymous users.
+- Confirm the migration history of any existing Supabase project before applying or reconciling migrations.
+- The repository does not currently prove that any migration has been applied to a live Supabase project.
