@@ -659,3 +659,56 @@ export async function updateDraftShipmentAction(formData: FormData): Promise<voi
   if (publishError) redirect(`/shipments/${shipmentId}/edit?error=submit`);
   redirect("/shipments?updated=resubmitted");
 }
+
+
+export async function uploadBookingProofAction(formData: FormData): Promise<void> {
+  const bookingId = value(formData, "bookingId");
+  const proofType = value(formData, "proofType");
+  const note = value(formData, "note");
+  const file = formData.get("file");
+  if (!/^[0-9a-f-]{36}$/i.test(bookingId) ||
+      !["handover", "delivery"].includes(proofType) ||
+      !(file instanceof File) || file.size < 1 || file.size > maxPrivateUploadBytes ||
+      !allowedEvidenceTypes.has(file.type) || !await hasAllowedFileSignature(file) ||
+      note.length > 1500) {
+    redirect("/bookings?error=proof");
+  }
+
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { data: booking } = await supabase.from("bookings")
+    .select("id,sender_id,traveler_id,status")
+    .eq("id", bookingId).maybeSingle();
+  if (!booking || (booking.sender_id !== user.id && booking.traveler_id !== user.id)) {
+    redirect("/bookings?error=proof");
+  }
+  const allowedStatuses = proofType === "handover"
+    ? ["confirmed", "ready_for_handover", "in_progress"]
+    : ["in_progress", "delivered", "completed"];
+  if (!allowedStatuses.includes(booking.status)) redirect("/bookings?error=proof");
+
+  const extension = file.type === "application/pdf" ? "pdf" : file.type === "image/png" ? "png" : "jpg";
+  const objectPath = `${bookingId}/${randomUUID()}.${extension}`;
+  const { error: uploadError } = await supabase.storage.from("delivery-proofs").upload(objectPath, file, {
+    contentType: file.type,
+    cacheControl: "3600",
+    upsert: false
+  });
+  if (uploadError) redirect("/bookings?error=proof");
+
+  const fileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 180) || `proof.${extension}`;
+  const { error: metadataError } = await supabase.from("booking_delivery_proofs").insert({
+    booking_id: bookingId,
+    uploaded_by: user.id,
+    proof_type: proofType,
+    object_path: objectPath,
+    file_name: fileName,
+    content_type: file.type,
+    size_bytes: file.size,
+    note
+  });
+  if (metadataError) redirect("/bookings?error=proof");
+  redirect("/bookings?updated=proof");
+}
