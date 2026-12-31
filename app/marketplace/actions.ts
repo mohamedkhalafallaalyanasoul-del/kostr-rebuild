@@ -344,3 +344,27 @@ export async function uploadDisputeEvidenceAction(formData: FormData): Promise<v
   }
   redirect("/disputes?evidence=added");
 }
+
+
+export async function createReviewAction(formData: FormData): Promise<void> {
+  const bookingId = value(formData, "bookingId");
+  const revieweeId = value(formData, "revieweeId");
+  const rating = Number(value(formData, "rating"));
+  const comment = value(formData, "comment");
+  if (!/^[0-9a-f-]{36}$/i.test(bookingId) || !/^[0-9a-f-]{36}$/i.test(revieweeId) ||
+      !Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length > 2000) {
+    redirect("/reviews?error=invalid");
+  }
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.from("reviews").insert({
+    booking_id: bookingId,
+    reviewer_id: user.id,
+    reviewee_id: revieweeId,
+    rating,
+    comment
+  });
+  if (error) redirect("/reviews?error=submit");
+  redirect("/reviews?submitted=1");
+}
