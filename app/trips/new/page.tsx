@@ -20,8 +20,8 @@ export default async function NewTripPage({ searchParams }: { searchParams: Prom
         <label className="field">مدينة المغادرة<input name="originCity" required maxLength={120} /></label>
         <label className="field">بلد الوصول<input name="destinationCountry" required maxLength={120} /></label>
         <label className="field">مدينة الوصول<input name="destinationCity" required maxLength={120} /></label>
-        <label className="field">موعد المغادرة<input name="departureAt" type="datetime-local" required /></label>
-        <label className="field">موعد الوصول (اختياري)<input name="arrivalAt" type="datetime-local" /></label>
+        <label className="field">موعد المغادرة (UTC)<input name="departureAt" type="datetime-local" required /></label>
+        <label className="field">موعد الوصول (UTC، اختياري)<input name="arrivalAt" type="datetime-local" /></label>
         <label className="field">السعة المتاحة بالكيلوغرام<input name="capacityKg" type="number" min="0.001" max="1000" step="0.001" required /></label>
         <label className="field">السعر لكل كيلوغرام<input name="pricePerKg" type="number" min="0" step="0.01" required /></label>
         <label className="field">العملة (مثال USD)<input name="currencyCode" defaultValue="USD" minLength={3} maxLength={3} required /></label>
