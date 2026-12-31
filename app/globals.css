@@ -244,3 +244,51 @@ h1 {
     margin-inline-start: 0;
   }
 }
+
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 1.25rem 0;
+}
+
+.action-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem;
+  border: 1px solid #d4c9b8;
+  border-radius: 0.75rem;
+  background: #fffdf9;
+  color: #1c1915;
+  text-decoration: none;
+}
+
+.action-card:hover {
+  border-color: #8d7c65;
+  background: #f2ece2;
+}
+
+.action-card span {
+  color: #6b5e4e;
+  font-size: 0.9rem;
+}
+
+.field textarea,
+.field input[type="datetime-local"],
+.field input[type="number"] {
+  font: inherit;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #d4c9b8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #1c1915;
+  width: 100%;
+}
+
+@media (max-width: 520px) {
+  .action-grid {
+    grid-template-columns: 1fr;
+  }
+}
