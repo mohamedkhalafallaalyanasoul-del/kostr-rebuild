@@ -11,7 +11,7 @@ Committed migrations are source-controlled changes, not proof that they have bee
 - `00005_trust_safety.sql`: private identity verification submissions, prohibited-item catalogue, booking reviews, disputes, private dispute evidence storage, and controlled dispute opening.
 - `00006_agencies_advertising_admin.sql`: agency applications, admin-only moderation functions, paid campaign lifecycle, private campaign analytics events, and admin audit logs.
 - `00007_admin_moderation.sql`: admin-only identity verification review, review moderation, dispute resolution, and scoped access to private review documents/evidence.
-- `00008_booking_lifecycle_tracking.sql`: partial uniqueness for rebookable cancelled/refunded bookings, two-party handover/delivery confirmations, private tracking history, and service-role unpaid-booking expiry.
+- `00008_booking_lifecycle_tracking.sql`: partial uniqueness for rebookable cancelled/refunded bookings, two-party handover/delivery confirmations, private tracking history, and service-role unpaid-booking expiry.\n- `00009_unpaid_booking_cancellation.sql`: sender/traveler cancellation of unpaid bookings with capacity release and matching-request restoration.
 - The duplicate `00001_profiles_placeholder.sql` was removed to avoid duplicate migration versions.
 
 ## Implemented behavior
@@ -27,7 +27,7 @@ Committed migrations are source-controlled changes, not proof that they have bee
 ## Important limitations
 
 - No payment provider is integrated. A provider-neutral ledger exists, but `awaiting_payment` is not proof of payment, escrow, insurance, or a confirmed paid booking. Only a trusted server/webhook with verified provider signatures may call payment confirmation RPCs.
-- Unpaid-booking expiry and capacity release are implemented as a service-role function and secured scheduled-maintenance endpoint; a deployment scheduler and server secrets must be configured.
+- Unpaid-booking expiry and party-initiated cancellation release capacity and reopen eligible matching requests. Expiry runs through a service-role function and secured scheduled-maintenance endpoint; a deployment scheduler and server secrets must be configured.
 - Handover and delivery confirmation milestones plus booking-party tracking history are implemented. Delivery proofs/attachments and automated payouts remain outstanding.
 - Advanced matching/ranking, delivery proof attachments, message attachments, payment provider callbacks, and full operational moderation remain outstanding.
 - Item-category and prohibited-goods review still needs a controlled catalogue and human moderation; free-text descriptions alone are not a safety control.
