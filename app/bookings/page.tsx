@@ -12,7 +12,8 @@ type Booking = {
   weight_kg: number; amount: number; currency_code: string; created_at: string;
   trips: { origin_city: string; destination_city: string; departure_at: string } | null;
   shipments: { item_category: string; origin_city: string; destination_city: string } | null;
-  tracking_events: { id: number; event_type: string; country: string | null; city: string | null; description: string; created_at: string }[] | null;\n  booking_delivery_proofs: { id: string; proof_type: string; object_path: string; file_name: string; created_at: string; note: string }[] | null;
+  tracking_events: { id: number; event_type: string; country: string | null; city: string | null; description: string; created_at: string }[] | null;
+  booking_delivery_proofs: { id: string; proof_type: string; object_path: string; file_name: string; created_at: string; note: string }[] | null;
 };
 
 export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ lang?: string; error?: string; updated?: string }> }) {
