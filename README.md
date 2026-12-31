@@ -64,7 +64,7 @@ npm run dev
 - `docs/local-supabase.md` — إعداد Supabase محليًا والتحقق اليدوي.
 - `docs/scope.md` — نطاق المشروع.
 - `docs/phases.md` — مراحل التنفيذ وحالتها.
-- `docs/database.md` — migrations وRLS والقيود والاختبارات المطلوبة.
+- `docs/database.md` — migrations وRLS والقيود والاختبارات المطلوبة.\n- `docs/scheduled-jobs.md` — إعداد مهمة الصيانة المجدولة للحجوزات والحملات.
 
 ## مبادئ لا نتجاوزها
 
