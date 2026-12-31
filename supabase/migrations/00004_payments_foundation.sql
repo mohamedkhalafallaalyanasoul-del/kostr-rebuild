@@ -365,3 +365,129 @@ end;
 $$;
 revoke all on function public.fail_payment_intent(uuid, text, text) from public, anon, authenticated;
 grant execute on function public.fail_payment_intent(uuid, text, text) to service_role;
+
+
+-- Create a refund record only for a successfully paid intent and within the
+-- remaining refundable amount. Actual provider refund execution is external.
+create or replace function public.create_payment_refund_record(
+  p_payment_intent_id uuid,
+  p_amount numeric,
+  p_reason text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_payment public.payment_intents%rowtype;
+  v_already_reserved numeric;
+  v_refund_id uuid;
+begin
+  select * into v_payment
+  from public.payment_intents
+  where id = p_payment_intent_id
+  for update;
+
+  if not found or v_payment.status not in ('succeeded', 'partially_refunded') then
+    raise exception 'Payment is not refundable' using errcode = '22023';
+  end if;
+  if p_amount is null or p_amount <= 0 or length(btrim(coalesce(p_reason, ''))) = 0 then
+    raise exception 'Refund amount and reason are required' using errcode = '22023';
+  end if;
+
+  select coalesce(sum(amount), 0) into v_already_reserved
+  from public.payment_refunds
+  where payment_intent_id = v_payment.id and status in ('pending', 'succeeded');
+
+  if v_already_reserved + p_amount > v_payment.amount then
+    raise exception 'Refund amount exceeds remaining refundable balance' using errcode = '22023';
+  end if;
+
+  insert into public.payment_refunds (
+    payment_intent_id, amount, currency_code, reason
+  ) values (
+    v_payment.id, p_amount, v_payment.currency_code, left(btrim(p_reason), 1000)
+  )
+  returning id into v_refund_id;
+
+  return v_refund_id;
+end;
+$$;
+revoke all on function public.create_payment_refund_record(uuid, numeric, text) from public, anon, authenticated;
+grant execute on function public.create_payment_refund_record(uuid, numeric, text) to service_role;
+
+-- Call only after the payment provider confirms that the refund succeeded.
+create or replace function public.confirm_payment_refund(
+  p_refund_id uuid,
+  p_provider_refund_id text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_refund public.payment_refunds%rowtype;
+  v_payment public.payment_intents%rowtype;
+  v_booking public.bookings%rowtype;
+  v_refunded_total numeric;
+  v_old_status public.booking_status;
+begin
+  select * into v_refund
+  from public.payment_refunds
+  where id = p_refund_id
+  for update;
+
+  if not found then
+    raise exception 'Refund record not found' using errcode = '22023';
+  end if;
+  if v_refund.status = 'succeeded' then
+    return (select booking_id from public.payment_intents where id = v_refund.payment_intent_id);
+  end if;
+  if v_refund.status <> 'pending' or length(btrim(coalesce(p_provider_refund_id, ''))) = 0 then
+    raise exception 'Refund is not pending or provider reference is missing' using errcode = '22023';
+  end if;
+
+  select * into v_payment
+  from public.payment_intents
+  where id = v_refund.payment_intent_id
+  for update;
+
+  select * into v_booking
+  from public.bookings
+  where id = v_payment.booking_id
+  for update;
+
+  update public.payment_refunds
+  set status = 'succeeded', provider_refund_id = p_provider_refund_id
+  where id = v_refund.id;
+
+  select coalesce(sum(amount), 0) into v_refunded_total
+  from public.payment_refunds
+  where payment_intent_id = v_payment.id and status = 'succeeded';
+
+  if v_refunded_total >= v_payment.amount then
+    update public.payment_intents set status = 'refunded' where id = v_payment.id;
+    v_old_status := v_booking.status;
+    update public.bookings set status = 'refunded' where id = v_booking.id;
+    insert into public.booking_status_history (
+      booking_id, old_status, new_status, changed_by, note
+    ) values (
+      v_booking.id, v_old_status, 'refunded', null,
+      'Full refund confirmed by trusted payment provider integration.'
+    );
+  else
+    update public.payment_intents set status = 'partially_refunded' where id = v_payment.id;
+  end if;
+
+  insert into public.notifications (user_id, notification_type, title, body, target_path)
+  values
+    (v_booking.sender_id, 'refund_confirmed', 'تم تأكيد الاسترداد', 'تم تأكيد استرداد مبلغ من عملية الدفع.', '/bookings'),
+    (v_booking.traveler_id, 'refund_confirmed', 'تم تأكيد الاسترداد', 'تم تأكيد استرداد مبلغ من عملية الدفع.', '/bookings');
+
+  return v_booking.id;
+end;
+$$;
+revoke all on function public.confirm_payment_refund(uuid, text) from public, anon, authenticated;
+grant execute on function public.confirm_payment_refund(uuid, text) to service_role;
