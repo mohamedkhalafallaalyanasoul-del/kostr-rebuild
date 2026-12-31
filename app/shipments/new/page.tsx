@@ -20,7 +20,7 @@ export default async function NewShipmentPage({ searchParams }: { searchParams: 
         <label className="field">مدينة الاستلام<input name="originCity" required maxLength={120} /></label>
         <label className="field">بلد التسليم<input name="destinationCountry" required maxLength={120} /></label>
         <label className="field">مدينة التسليم<input name="destinationCity" required maxLength={120} /></label>
-        <label className="field">موعد التسليم للمسافر (اختياري)<input name="requestedHandoverAt" type="datetime-local" /></label>
+        <label className="field">موعد التسليم للمسافر (UTC، اختياري)<input name="requestedHandoverAt" type="datetime-local" /></label>
         <label className="field">الوزن بالكيلوغرام<input name="weightKg" type="number" min="0.001" max="500" step="0.001" required /></label>
         <label className="field">فئة الغرض<input name="itemCategory" required maxLength={500} /></label>
         <label className="field">وصف دقيق للغرض<textarea name="itemDescription" required rows={4} maxLength={500} /></label>
