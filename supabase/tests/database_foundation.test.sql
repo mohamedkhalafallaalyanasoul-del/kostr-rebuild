@@ -84,6 +84,31 @@ select extensions.ok(
   'unknown parcel contents are flagged in the prohibited-item catalogue'
 );
 
+select extensions.ok(
+  not pg_catalog.has_function_privilege('authenticated', 'public.confirm_ad_campaign_payment(uuid,text,text)', 'EXECUTE'),
+  'authenticated users cannot mark advertising campaigns as paid'
+);
+select extensions.ok(
+  pg_catalog.has_function_privilege('authenticated', 'public.review_ad_campaign(uuid,boolean,text)', 'EXECUTE'),
+  'campaign moderation is exposed only through an admin-checked function'
+);
+select extensions.ok(
+  not pg_catalog.has_table_privilege('authenticated', 'public.admin_audit_logs', 'INSERT'),
+  'authenticated users cannot forge admin audit entries'
+);
+select extensions.ok(
+  not pg_catalog.has_table_privilege('authenticated', 'public.ad_campaign_events', 'INSERT'),
+  'clients cannot forge advertising analytics events'
+);
+select extensions.ok(
+  not pg_catalog.has_function_privilege('authenticated', 'public.record_ad_campaign_event(uuid,public.ad_event_type,text)', 'EXECUTE'),
+  'advertising analytics ingestion is server-only'
+);
+select extensions.ok(
+  pg_catalog.has_function_privilege('authenticated', 'public.review_agency_application(uuid,boolean,text)', 'EXECUTE'),
+  'agency review is exposed only through an admin-checked function'
+);
+
 select * from extensions.finish();
 
 rollback;
