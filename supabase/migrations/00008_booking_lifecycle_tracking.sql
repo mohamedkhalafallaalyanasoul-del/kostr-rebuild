@@ -270,6 +270,7 @@ declare
   v_booking public.bookings%rowtype;
   v_trip public.trips%rowtype;
   v_timeout_minutes integer;
+  v_booking_id uuid;
   v_expired integer := 0;
 begin
   select coalesce((setting_value #>> '{}')::integer, 60)
@@ -279,19 +280,34 @@ begin
 
   v_timeout_minutes := greatest(5, least(coalesce(v_timeout_minutes, 60), 10080));
 
-  for v_booking in
-    select b.*
+  -- Acquire the same per-booking advisory lock used by payment creation and
+  -- provider callbacks before locking either row, preventing lock-order deadlocks.
+  for v_booking_id in
+    select b.id
     from public.bookings b
     where b.status = 'awaiting_payment'
       and b.created_at <= now() - pg_catalog.make_interval(mins => v_timeout_minutes)
-      and not exists (
-        select 1 from public.payment_intents pi
-        where pi.booking_id = b.id and pi.status = 'succeeded'
-      )
     order by b.created_at
-    for update skip locked
     limit greatest(1, least(coalesce(p_limit, 100), 500))
   loop
+    perform pg_catalog.pg_advisory_xact_lock(
+      pg_catalog.hashtextextended(v_booking_id::text, 0)
+    );
+
+    select * into v_booking
+    from public.bookings
+    where id = v_booking_id
+    for update;
+
+    if not found or v_booking.status <> 'awaiting_payment'
+       or v_booking.created_at > now() - pg_catalog.make_interval(mins => v_timeout_minutes)
+       or exists (
+         select 1 from public.payment_intents pi
+         where pi.booking_id = v_booking_id and pi.status = 'succeeded'
+       ) then
+      continue;
+    end if;
+
     select * into v_trip
     from public.trips
     where id = v_booking.trip_id
