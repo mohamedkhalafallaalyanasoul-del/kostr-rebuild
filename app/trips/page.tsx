@@ -25,6 +25,12 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
   if (destination.trim()) tripQuery = tripQuery.ilike("destination_city", `%${destination.trim().slice(0, 80)}%`);
   if (/^\d{4}-\d{2}-\d{2}$/.test(after)) tripQuery = tripQuery.gte("departure_at", `${after}T00:00:00Z`);
   const { data: tripRows } = await tripQuery.order("departure_at", { ascending: true }).limit(100);
+  const now = new Date().toISOString();
+  const { data: sponsoredCampaigns } = await supabase.from("advertising_campaigns")
+    .select("id,title,description,destination_url")
+    .eq("status", "active").eq("payment_status", "paid")
+    .lte("starts_at", now).gt("ends_at", now)
+    .order("created_at", { ascending: false }).limit(3);
   let shipmentRows: { id: string; origin_city: string; destination_city: string; weight_kg: number }[] = [];
   if (user) {
     const { data } = await supabase.from("shipments")
@@ -41,6 +47,19 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
       <p className="mark">MARKETPLACE</p>
       <h1>الرحلات المتاحة</h1>
       <p className="muted">تصفح الرحلات المنشورة التي لم يحن موعد مغادرتها، واطلب مطابقة شحنتك مع رحلة مناسبة.</p>
+      {(sponsoredCampaigns ?? []).length > 0 ? (
+        <section className="section sponsored-section" aria-label="Sponsored">
+          <p className="mark">إعلانات ممولة</p>
+          {(sponsoredCampaigns ?? []).map((ad) => (
+            <article className="market-card sponsored-card" key={ad.id}>
+              <span className="sponsored-label">إعلان ممول</span>
+              <h2>{ad.title}</h2>
+              <p>{ad.description}</p>
+              <a href={ad.destination_url} target="_blank" rel="noopener noreferrer">معرفة المزيد</a>
+            </article>
+          ))}
+        </section>
+      ) : null}
       <form method="get" className="auth-form compact-form">
         <label className="field">مدينة المغادرة<input name="origin" defaultValue={origin} maxLength={80} /></label>
         <label className="field">مدينة الوصول<input name="destination" defaultValue={destination} maxLength={80} /></label>
