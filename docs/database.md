@@ -15,6 +15,7 @@ Committed migrations are source-controlled changes, not proof that they have bee
 - `00009_unpaid_booking_cancellation.sql`: sender/traveler cancellation of unpaid bookings with capacity release and matching-request restoration.
 - `00010_shipment_moderation.sql`: admin review gate for shipment publication and sender-controlled resubmission after changes.
 - `00011_booking_delivery_proofs.sql`: private handover/delivery proof metadata and storage bucket with booking-party/admin read policies.
+- `00012_public_ad_campaign_column_grants.sql`: restricts anonymous campaign reads to public display fields and hides provider payment references.
 - The duplicate `00001_profiles_placeholder.sql` was removed to avoid duplicate migration versions.
 
 ## Implemented behavior
@@ -74,8 +75,8 @@ Committed migrations are source-controlled changes, not proof that they have bee
 
 ## Verification status and remaining checks
 
-- CI applies all 11 migrations to a clean local Supabase stack and runs 71 pgTAP assertions successfully.
-- Behavioral RLS tests cover sender-owned shipment visibility, moderation gating for travelers, admin moderation visibility, and isolation from an unrelated authenticated user.
+- CI applies all 12 migrations to a clean local Supabase stack and runs 73 pgTAP assertions successfully.
+- Behavioral RLS tests cover sender-owned shipment visibility, moderation gating for travelers, admin moderation visibility, isolation from an unrelated authenticated user, and anonymous ad-field restrictions.
 - Still required on the owner's disposable Supabase project: verify email signup/confirmation, real Storage signed uploads, role changes, conversation privacy, request/offer visibility, payment callback races, capacity concurrency, and unpaid booking expiry under concurrent requests.
 - Confirm the migration history of any existing Supabase project before applying or reconciling migrations.
 - CI success does not mean migrations have been deployed to a user-owned or production Supabase project.
