@@ -434,3 +434,57 @@ h1 {
 .tracking-event small {
   color: #6b5e4e;
 }
+
+
+.nav-more {
+  position: relative;
+}
+
+.nav-more summary {
+  list-style: none;
+  cursor: pointer;
+  color: #6b5e4e;
+  white-space: nowrap;
+}
+
+.nav-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-more summary::after {
+  content: " ▾";
+  font-size: 0.75em;
+}
+
+.nav-more[open] summary {
+  color: #1c1915;
+}
+
+.nav-more-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 0.55rem);
+  inset-inline-end: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(8rem, 1fr));
+  gap: 0.65rem 1rem;
+  min-width: 18rem;
+  padding: 0.9rem;
+  border: 1px solid #ded4c6;
+  border-radius: 0.7rem;
+  background: #fffdf9;
+  box-shadow: 0 0.6rem 1.8rem rgb(28 25 21 / 12%);
+}
+
+.nav-more-menu a {
+  white-space: normal;
+}
+
+@media (max-width: 520px) {
+  .nav-more-menu {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    grid-template-columns: 1fr;
+    min-width: min(18rem, calc(100vw - 2.5rem));
+  }
+}
