@@ -586,3 +586,15 @@ export async function confirmBookingDeliveryAction(formData: FormData): Promise<
   if (error) redirect("/bookings?error=delivery");
   redirect("/bookings?updated=delivery");
 }
+
+
+export async function cancelUnpaidBookingAction(formData: FormData): Promise<void> {
+  const bookingId = value(formData, "bookingId");
+  if (!/^[0-9a-f-]{36}$/i.test(bookingId)) redirect("/bookings?error=cancel");
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.rpc("cancel_unpaid_booking", { p_booking_id: bookingId });
+  if (error) redirect("/bookings?error=cancel");
+  redirect("/bookings?updated=cancelled");
+}
