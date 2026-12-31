@@ -253,7 +253,6 @@ create policy "Trip owner can create a pending offer"
         and t.traveler_id = (select auth.uid())
         and t.status = 'published'
         and t.departure_at > now()
-        and t.traveler_id = (select auth.uid())
         and s.sender_id <> (select auth.uid())
         and s.status in ('open', 'matching')
         and weight_kg = s.weight_kg
