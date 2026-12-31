@@ -3,15 +3,16 @@ import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { logoutAction } from "@/app/auth/actions";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { defaultLocale, getDirection } from "@/lib/locales";
+import { getDirection } from "@/lib/locales";
+import { resolveLocale } from "@/lib/i18n/get-locale";
 import { getMessages } from "@/lib/i18n/messages";
 
 export default async function DashboardPage({
   searchParams
 }: {
-  searchParams: Promise<{ created?: string }>;
+  searchParams: Promise<{ created?: string; lang?: string }>;
 }) {
-  const { created } = await searchParams;
+  const { created, lang } = await searchParams;
   let email = "";
   let fullName = "";
 
@@ -31,7 +32,7 @@ export default async function DashboardPage({
     redirect("/login");
   }
 
-  const locale = defaultLocale;
+  const locale = resolveLocale(lang);
   const messages = getMessages(locale);
   const dir = getDirection(locale);
 
