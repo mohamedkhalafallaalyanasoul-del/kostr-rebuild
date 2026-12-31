@@ -42,7 +42,7 @@ export default async function DashboardPage({
       <h1>{messages.dashboardTitle}</h1>
       <p>{messages.dashboardWelcome}{fullName ? `، ${fullName}` : ""}.</p>
       {email ? <p className="muted">{email}</p> : null}
-      {created ? <p className="form-success">{created === "trip" ? "تم نشر الرحلة." : "تم نشر الشحنة."}</p> : null}
+      {created ? <p className="form-success">{created === "trip" ? "تم نشر الرحلة." : "تم إرسال الشحنة لمراجعة السلامة قبل إتاحتها للمسافرين."}</p> : null}
 
       <section className="section">
         <h2>ابدأ على KOSTR</h2>
