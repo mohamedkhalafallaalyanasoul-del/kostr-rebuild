@@ -201,6 +201,8 @@ create policy "Senders can request a trip for their open shipment"
         and s.sender_id = (select auth.uid())
         and s.status = 'open'
         and t.status = 'published'
+        and t.departure_at > now()
+        and t.traveler_id <> (select auth.uid())
         and s.origin_country = t.origin_country
         and s.origin_city = t.origin_city
         and s.destination_country = t.destination_country
@@ -250,6 +252,9 @@ create policy "Trip owner can create a pending offer"
         and r.status = 'pending'
         and t.traveler_id = (select auth.uid())
         and t.status = 'published'
+        and t.departure_at > now()
+        and t.traveler_id = (select auth.uid())
+        and s.sender_id <> (select auth.uid())
         and s.status in ('open', 'matching')
         and weight_kg = s.weight_kg
         and currency_code = t.currency_code
@@ -273,7 +278,8 @@ create table public.bookings (
   currency_code text not null check (currency_code ~ '^[A-Z]{3}$'),
   status public.booking_status not null default 'awaiting_payment',
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  check (sender_id <> traveler_id)
 );
 create index bookings_sender_idx on public.bookings (sender_id, created_at desc);
 create index bookings_traveler_idx on public.bookings (traveler_id, created_at desc);
@@ -407,7 +413,11 @@ begin
   where id = v_request.trip_id
   for update;
 
-  if not found or v_trip.traveler_id <> v_offer.traveler_id or v_trip.status <> 'published' then
+  if not found
+     or v_trip.traveler_id <> v_offer.traveler_id
+     or v_trip.traveler_id = v_request.sender_id
+     or v_trip.status <> 'published'
+     or v_trip.departure_at <= now() then
     raise exception 'Trip is no longer available' using errcode = '22023';
   end if;
 
