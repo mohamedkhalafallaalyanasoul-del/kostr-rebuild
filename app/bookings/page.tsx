@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { confirmBookingHandoverAction, confirmBookingDeliveryAction, cancelUnpaidBookingAction } from "@/app/marketplace/actions";
+import { confirmBookingHandoverAction, confirmBookingDeliveryAction, cancelUnpaidBookingAction, uploadBookingProofAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDirection } from "@/lib/locales";
 import { getMessages } from "@/lib/i18n/messages";
@@ -12,7 +12,7 @@ type Booking = {
   weight_kg: number; amount: number; currency_code: string; created_at: string;
   trips: { origin_city: string; destination_city: string; departure_at: string } | null;
   shipments: { item_category: string; origin_city: string; destination_city: string } | null;
-  tracking_events: { id: number; event_type: string; country: string | null; city: string | null; description: string; created_at: string }[] | null;
+  tracking_events: { id: number; event_type: string; country: string | null; city: string | null; description: string; created_at: string }[] | null;\n  booking_delivery_proofs: { id: string; proof_type: string; object_path: string; file_name: string; created_at: string; note: string }[] | null;
 };
 
 export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ lang?: string; error?: string; updated?: string }> }) {
@@ -21,9 +21,16 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const { data } = await supabase.from("bookings")
-    .select("id,sender_id,traveler_id,status,weight_kg,amount,currency_code,created_at,trips(origin_city,destination_city,departure_at),shipments(item_category,origin_city,destination_city),tracking_events(id,event_type,country,city,description,created_at)")
+    .select("id,sender_id,traveler_id,status,weight_kg,amount,currency_code,created_at,trips(origin_city,destination_city,departure_at),shipments(item_category,origin_city,destination_city),tracking_events(id,event_type,country,city,description,created_at),booking_delivery_proofs(id,proof_type,object_path,file_name,created_at,note)")
     .order("created_at", { ascending: false }).limit(100);
   const bookings = (data ?? []) as unknown as Booking[];
+  const proofUrls = new Map<string, string>();
+  for (const booking of bookings) {
+    for (const proof of booking.booking_delivery_proofs ?? []) {
+      const { data: signed } = await supabase.storage.from("delivery-proofs").createSignedUrl(proof.object_path, 60);
+      if (signed?.signedUrl) proofUrls.set(proof.id, signed.signedUrl);
+    }
+  }
   const locale = resolveLocale(params.lang);
   const en = locale === "en";
   const messages = getMessages(locale);
@@ -85,6 +92,36 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
               <button className="btn primary" type="submit">{en ? "Confirm receipt and complete booking" : "تأكيد الاستلام وإكمال الحجز"}</button>
             </form>
           ) : null}
+
+          <section className="proof-section">
+            <h3>{en ? "Handover and delivery evidence" : "إثباتات الاستلام والتسليم"}</h3>
+            {(booking.booking_delivery_proofs ?? []).map((proof) => (
+              <p key={proof.id}>
+                <strong>{proof.proof_type === "handover" ? (en ? "Handover" : "استلام المسافر") : (en ? "Delivery" : "التسليم")}</strong>
+                {" · "}{proof.file_name}
+                {proofUrls.has(proof.id) ? <> · <a href={proofUrls.get(proof.id)} target="_blank" rel="noreferrer">{en ? "Open private proof" : "فتح الإثبات الخاص"}</a></> : null}
+                {proof.note ? <span> · {proof.note}</span> : null}
+              </p>
+            ))}
+            {["confirmed", "ready_for_handover", "in_progress"].includes(booking.status) ? (
+              <form action={uploadBookingProofAction} className="auth-form compact-form">
+                <input type="hidden" name="bookingId" value={booking.id} />
+                <input type="hidden" name="proofType" value="handover" />
+                <label className="field">{en ? "Handover proof (PDF/JPG/PNG)" : "إثبات التسليم للمسافر (PDF/JPG/PNG)"}<input type="file" name="file" accept="application/pdf,image/jpeg,image/png" required /></label>
+                <label className="field">{en ? "Note (optional)" : "ملاحظة (اختياري)"}<textarea name="note" rows={2} maxLength={1500} /></label>
+                <button className="btn" type="submit">{en ? "Upload handover proof" : "رفع إثبات الاستلام"}</button>
+              </form>
+            ) : null}
+            {["in_progress", "delivered", "completed"].includes(booking.status) ? (
+              <form action={uploadBookingProofAction} className="auth-form compact-form">
+                <input type="hidden" name="bookingId" value={booking.id} />
+                <input type="hidden" name="proofType" value="delivery" />
+                <label className="field">{en ? "Delivery proof (PDF/JPG/PNG)" : "إثبات التسليم النهائي (PDF/JPG/PNG)"}<input type="file" name="file" accept="application/pdf,image/jpeg,image/png" required /></label>
+                <label className="field">{en ? "Note (optional)" : "ملاحظة (اختياري)"}<textarea name="note" rows={2} maxLength={1500} /></label>
+                <button className="btn" type="submit">{en ? "Upload delivery proof" : "رفع إثبات التسليم"}</button>
+              </form>
+            ) : null}
+          </section>
 
           {(booking.tracking_events ?? []).length > 0 ? (
             <section className="tracking-history">
