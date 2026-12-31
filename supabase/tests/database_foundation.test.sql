@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(12);
+select extensions.plan(18);
 
 select extensions.has_table('public', 'profiles', 'profiles table exists');
 select extensions.has_table('public', 'user_roles', 'user roles table exists');
@@ -15,10 +15,16 @@ select extensions.has_table('public', 'booking_status_history', 'booking history
 select extensions.has_table('public', 'conversations', 'conversations table exists');
 select extensions.has_table('public', 'messages', 'messages table exists');
 select extensions.has_table('public', 'notifications', 'notifications table exists');
+select extensions.has_table('public', 'platform_settings', 'platform settings table exists');
+select extensions.has_table('public', 'payment_intents', 'payment intents table exists');
+select extensions.has_table('public', 'payment_events', 'payment events table exists');
+select extensions.has_table('public', 'platform_commissions', 'platform commissions table exists');
+select extensions.has_table('public', 'payouts', 'payouts table exists');
+select extensions.has_table('public', 'payment_refunds', 'payment refunds table exists');
 
 select extensions.ok(
   (
-    select count(*) = 11
+    select count(*) = 17
     from pg_catalog.pg_class c
     join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public'
@@ -27,7 +33,8 @@ select extensions.ok(
         'profiles', 'user_roles', 'trips', 'shipments',
         'shipment_requests', 'offers', 'bookings',
         'booking_status_history', 'conversations',
-        'messages', 'notifications'
+        'messages', 'notifications', 'platform_settings', 'payment_intents',
+        'payment_events', 'platform_commissions', 'payouts', 'payment_refunds'
       ])
       and c.relrowsecurity
   ),
