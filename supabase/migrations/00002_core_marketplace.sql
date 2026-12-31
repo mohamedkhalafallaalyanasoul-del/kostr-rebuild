@@ -95,10 +95,10 @@ create policy "Travelers can create draft trips"
       where ur.user_id = (select auth.uid()) and ur.role = 'traveler'
     )
   );
-create policy "Travelers can update their own trips"
+create policy "Travelers can update their own draft trips"
   on public.trips for update to authenticated
-  using (traveler_id = (select auth.uid()))
-  with check (traveler_id = (select auth.uid()));
+  using (traveler_id = (select auth.uid()) and status = 'draft')
+  with check (traveler_id = (select auth.uid()) and status = 'draft');
 revoke all on public.trips from anon, authenticated;
 grant select on public.trips to anon, authenticated;
 grant insert (traveler_id, origin_country, origin_city, destination_country, destination_city,
