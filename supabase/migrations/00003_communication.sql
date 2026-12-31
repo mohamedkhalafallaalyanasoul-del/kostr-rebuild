@@ -135,3 +135,38 @@ $$;
 
 revoke all on function public.create_notification(uuid, text, text, text, text) from public, anon, authenticated;
 grant execute on function public.create_notification(uuid, text, text, text, text) to service_role;
+
+
+-- Notify both booking parties when a booking is created.
+create or replace function public.notify_booking_created()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.notifications (user_id, notification_type, title, body, target_path)
+  values
+    (new.sender_id, 'booking_created', 'تم إنشاء حجز جديد', 'تم قبول العرض وإنشاء حجز بانتظار الدفع.', '/bookings'),
+    (new.traveler_id, 'booking_created', 'تم إنشاء حجز جديد', 'وافق المرسل على عرضك وتم إنشاء حجز بانتظار الدفع.', '/bookings');
+  return new;
+end;
+$$;
+
+revoke all on function public.notify_booking_created() from public, anon, authenticated;
+create trigger bookings_notify_parties
+  after insert on public.bookings
+  for each row execute function public.notify_booking_created();
+
+-- Backfill conversations and members if this migration is applied after bookings exist.
+insert into public.conversations (booking_id)
+select b.id
+from public.bookings b
+on conflict (booking_id) do nothing;
+
+insert into public.conversation_members (conversation_id, user_id)
+select c.id, parties.user_id
+from public.conversations c
+join public.bookings b on b.id = c.booking_id
+cross join lateral (values (b.sender_id), (b.traveler_id)) as parties(user_id)
+on conflict (conversation_id, user_id) do nothing;
