@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(18);
+select extensions.plan(21);
 
 select extensions.has_table('public', 'profiles', 'profiles table exists');
 select extensions.has_table('public', 'user_roles', 'user roles table exists');
@@ -39,6 +39,19 @@ select extensions.ok(
       and c.relrowsecurity
   ),
   'RLS is enabled on all expected application tables'
+);
+
+select extensions.ok(
+  not pg_catalog.has_function_privilege('authenticated', 'public.confirm_payment_intent(uuid,text)', 'EXECUTE'),
+  'authenticated users cannot confirm payments directly'
+);
+select extensions.ok(
+  pg_catalog.has_function_privilege('service_role', 'public.confirm_payment_intent(uuid,text)', 'EXECUTE'),
+  'only trusted service role can confirm payments'
+);
+select extensions.ok(
+  not pg_catalog.has_table_privilege('authenticated', 'public.payment_events', 'SELECT'),
+  'payment provider event payloads are not readable by users'
 );
 
 select * from extensions.finish();
