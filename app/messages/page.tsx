@@ -2,8 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { defaultLocale, getDirection } from "@/lib/locales";
-import { getMessages } from "@/lib/i18n/messages";
+import { getDirection } from "@/lib/locales";
+import { getMessages } from "@/lib/i18n/messages";\nimport { resolveLocale } from "@/lib/i18n/get-locale";
 
 type Conversation = {
   id: string; created_at: string;
@@ -13,8 +13,8 @@ type Conversation = {
   } | null;
 };
 
-export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ error?: string; lang?: string }> }) {
+  const { error, lang } = await searchParams;
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -22,7 +22,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     .select("id,created_at,bookings(shipments(item_category,origin_city,destination_city),trips(origin_city,destination_city))")
     .order("created_at", { ascending: false }).limit(100);
   const conversations = (data ?? []) as unknown as Conversation[];
-  const locale = defaultLocale;
+  const locale = resolveLocale(lang);
   const dictionary = getMessages(locale);
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
