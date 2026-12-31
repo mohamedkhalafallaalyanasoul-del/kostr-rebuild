@@ -17,8 +17,16 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const [agencyResult, campaignResult, auditResult, verificationResult, reviewResult, disputeResult] = await Promise.all([
     supabase.from("agencies").select("id,legal_name,display_name,registration_country,contact_email,created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(100),
     supabase.from("advertising_campaigns").select("id,title,description,budget,currency_code,starts_at,ends_at,agency_id").eq("status", "pending_review").order("created_at", { ascending: true }).limit(100),
-    supabase.from("admin_audit_logs").select("id,action,entity_type,entity_id,details,created_at").order("created_at", { ascending: false }).limit(100)
+    supabase.from("admin_audit_logs").select("id,action,entity_type,entity_id,details,created_at").order("created_at", { ascending: false }).limit(100),
+    supabase.from("user_verifications").select("id,user_id,document_type,document_path,submitted_at").eq("status", "pending").order("submitted_at", { ascending: true }).limit(100),
+    supabase.from("reviews").select("id,booking_id,reviewer_id,reviewee_id,rating,comment,created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(100),
+    supabase.from("disputes").select("id,booking_id,opened_by,category,description,status,created_at").in("status", ["open", "under_review"]).order("created_at", { ascending: true }).limit(100)
   ]);
+  const verificationUrls = new Map<string, string>();
+  for (const verification of verificationResult.data ?? []) {
+    const { data } = await supabase.storage.from("identity-documents").createSignedUrl(verification.document_path, 60);
+    if (data?.signedUrl) verificationUrls.set(verification.id, data.signedUrl);
+  }
   const locale = resolveLocale(params.lang);
   const en = locale === "en";
   const messages = getMessages(locale);
@@ -62,6 +70,65 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <div className="action-grid">
                 <button className="btn primary" name="decision" value="approve" type="submit">{en ? "Approve" : "موافقة"}</button>
                 <button className="btn" name="decision" value="reject" type="submit">{en ? "Reject" : "رفض"}</button>
+              </div>
+            </form>
+          </article>
+        ))}
+      </section>
+      <section className="section">
+        <h2>{en ? "Identity verification queue" : "طلبات التحقق من الهوية"}</h2>
+        {(verificationResult.data ?? []).length === 0 ? <p className="muted">{en ? "No pending identity documents." : "لا توجد مستندات بانتظار المراجعة."}</p> : null}
+        {(verificationResult.data ?? []).map((record) => (
+          <article className="market-card" key={record.id}>
+            <h2>{record.document_type}</h2>
+            <p>{en ? "User ID" : "معرّف المستخدم"}: {record.user_id}</p>
+            {verificationUrls.has(record.id) ? <p><a href={verificationUrls.get(record.id)} target="_blank" rel="noreferrer">{en ? "Open private document" : "فتح المستند الخاص"}</a></p> : null}
+            <form action={reviewVerificationAction} className="auth-form compact-form">
+              <input type="hidden" name="verificationId" value={record.id} />
+              <label className="field">{en ? "Review note" : "ملاحظة المراجعة"}<textarea name="note" rows={2} maxLength={1000} /></label>
+              <div className="action-grid">
+                <button className="btn primary" name="decision" value="approved" type="submit">{en ? "Approve" : "موافقة"}</button>
+                <button className="btn" name="decision" value="rejected" type="submit">{en ? "Reject" : "رفض"}</button>
+                <button className="btn" name="decision" value="requires_resubmission" type="submit">{en ? "Request resubmission" : "طلب إعادة الإرسال"}</button>
+              </div>
+            </form>
+          </article>
+        ))}
+      </section>
+      <section className="section">
+        <h2>{en ? "Reviews awaiting moderation" : "التقييمات بانتظار المراجعة"}</h2>
+        {(reviewResult.data ?? []).length === 0 ? <p className="muted">{en ? "No reviews awaiting moderation." : "لا توجد تقييمات معلقة."}</p> : null}
+        {(reviewResult.data ?? []).map((review) => (
+          <article className="market-card" key={review.id}>
+            <h2>{review.rating}/5</h2>
+            <p>{review.comment || (en ? "No comment." : "دون تعليق.")}</p>
+            <p className="muted">{review.reviewer_id} → {review.reviewee_id}</p>
+            <form action={moderateReviewAction} className="auth-form compact-form">
+              <input type="hidden" name="reviewId" value={review.id} />
+              <label className="field">{en ? "Moderation note" : "ملاحظة الإدارة"}<textarea name="note" rows={2} maxLength={1000} /></label>
+              <div className="action-grid">
+                <button className="btn primary" name="decision" value="publish" type="submit">{en ? "Publish" : "نشر"}</button>
+                <button className="btn" name="decision" value="hide" type="submit">{en ? "Hide" : "إخفاء"}</button>
+              </div>
+            </form>
+          </article>
+        ))}
+      </section>
+      <section className="section">
+        <h2>{en ? "Dispute resolution queue" : "قائمة مراجعة النزاعات"}</h2>
+        {(disputeResult.data ?? []).length === 0 ? <p className="muted">{en ? "No open disputes." : "لا توجد نزاعات مفتوحة."}</p> : null}
+        {(disputeResult.data ?? []).map((dispute) => (
+          <article className="market-card" key={dispute.id}>
+            <h2>{dispute.category} · {dispute.status}</h2>
+            <p>{dispute.description}</p>
+            <p className="muted">{en ? "Booking" : "الحجز"}: {dispute.booking_id} · {en ? "Opened by" : "بواسطة"}: {dispute.opened_by}</p>
+            <form action={resolveDisputeAction} className="auth-form compact-form">
+              <input type="hidden" name="disputeId" value={dispute.id} />
+              <label className="field">{en ? "Decision and resolution" : "القرار وملخص الحل"}<textarea name="resolution" rows={3} minLength={5} maxLength={5000} required /></label>
+              <div className="action-grid">
+                <button className="btn" name="decision" value="under_review" type="submit">{en ? "Keep under review" : "قيد المراجعة"}</button>
+                <button className="btn primary" name="decision" value="resolved" type="submit">{en ? "Resolve" : "حل النزاع"}</button>
+                <button className="btn" name="decision" value="rejected" type="submit">{en ? "Reject" : "رفض"}</button>
               </div>
             </form>
           </article>
