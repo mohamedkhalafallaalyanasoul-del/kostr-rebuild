@@ -32,8 +32,8 @@ Committed migrations are source-controlled changes, not proof that they have bee
 
 - No payment provider is integrated. A provider-neutral ledger exists, but `awaiting_payment` is not proof of payment, escrow, insurance, or a confirmed paid booking. Only a trusted server/webhook with verified provider signatures may call payment confirmation RPCs.
 - Unpaid-booking expiry and party-initiated cancellation release capacity and reopen eligible matching requests. Expiry runs through a service-role function and secured scheduled-maintenance endpoint; a deployment scheduler and server secrets must be configured.
-- Handover and delivery confirmation milestones plus booking-party tracking history are implemented. Delivery proofs/attachments and automated payouts remain outstanding.
-- Advanced matching/ranking, delivery proof attachments, message attachments, payment provider callbacks, and full operational moderation remain outstanding.
+- Handover and delivery confirmation milestones, booking-party tracking history, and private handover/delivery proof uploads are implemented. Automated payouts remain outstanding.
+- Advanced matching/ranking, message attachments, payment provider callbacks, and full operational moderation remain outstanding.
 - Item-category and prohibited-goods review still needs a controlled catalogue and human moderation; free-text descriptions alone are not a safety control.
 - Notifications cover booking creation, new messages, payment success/failure, refund confirmation, handover/delivery milestones, and unpaid-booking expiry; complete event coverage and delivery channels are not implemented.
 
