@@ -65,7 +65,7 @@ npm run dev
 - `docs/scope.md` — نطاق المشروع.
 - `docs/phases.md` — مراحل التنفيذ وحالتها.
 - `docs/database.md` — migrations وRLS والقيود والاختبارات المطلوبة.
-- `docs/scheduled-jobs.md` — إعداد مهمة الصيانة المجدولة للحجوزات والحملات.
+- `docs/scheduled-jobs.md` — إعداد مهمة الصيانة المجدولة للحجوزات والحملات.\n- `docs/initial-admin-setup.md` — منح دور أول مدير بأمان من SQL Editor.
 
 ## مبادئ لا نتجاوزها
 
