@@ -32,7 +32,7 @@
 - TypeScript وESLint واختبارات الوحدة وبناء الإنتاج ناجحة.
 - `npm audit` أبلغ عن صفر ثغرات في شجرة التبعيات التي فُحصت.
 
-آخر تشغيل ناجح: [GitHub Actions](https://github.com/mohamedkhalafallaalyanasoul-del/kostr-rebuild/actions/runs/52883424419).
+آخر تشغيل ناجح: [GitHub Actions](https://github.com/mohamedkhalafallaalyanasoul-del/kostr-rebuild/actions/runs/52883786426).
 
 ## ما يتطلب استكمالًا قبل الإنتاج
 
