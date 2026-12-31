@@ -8,7 +8,7 @@ Committed migrations are source-controlled changes, not proof that they have bee
 - `00002_core_marketplace.sql`: sender/traveler roles, trips, shipments, requests, offers, bookings, booking history, RLS, publishing RPCs, and atomic offer acceptance with capacity reservation.
 - `00003_communication.sql`: private booking conversations, member-only messages, notifications, and booking/message notification triggers.
 - `00004_payments_foundation.sql`: provider-neutral payment intents/events, commission ledger, payouts/refunds, and service-role-only payment/refund RPCs.
-- `00005_trust_safety.sql`: private identity verification submissions, prohibited-item catalogue, booking reviews, disputes, private dispute evidence storage, and controlled dispute opening.
+- `00005_trust_safety.sql`: private identity verification submissions, prohibited-item catalogue, booking reviews, disputes, private dispute evidence storage, and controlled dispute opening.\n- `00006_agencies_advertising_admin.sql`: agency applications, admin-only moderation functions, paid campaign lifecycle, private campaign analytics events, and admin audit logs.
 - The duplicate `00001_profiles_placeholder.sql` was removed to avoid duplicate migration versions.
 
 ## Implemented behavior
@@ -18,7 +18,7 @@ Committed migrations are source-controlled changes, not proof that they have bee
 - Senders can submit shipment requests against published trips; trip owners can submit offers.
 - Accepting an offer locks the shipment and trip, checks capacity, creates an `awaiting_payment` booking, reserves capacity atomically, and rejects competing requests/offers for the shipment.
 - A conversation is created for each booking and restricted to its two parties. Messages and notifications have user-scoped RLS.
-- Basic trip route/date filters and request, offer, booking, conversation, notification, and profile screens exist.
+- Basic trip route/date filters and request, offer, booking, conversation, notification, profile, agency, campaign-management, and initial admin moderation screens exist.\n- Agency campaigns require approval and trusted server-side payment confirmation; only paid, approved, in-window campaigns are publicly readable.
 
 ## Important limitations
 
@@ -62,7 +62,7 @@ Committed migrations are source-controlled changes, not proof that they have bee
 
 ## Verification still required
 
-- Apply all migrations to a disposable Supabase project and verify a clean migration run.
+- Apply all migrations to a disposable Supabase project and verify a clean migration run. The GitHub workflow now starts a local Supabase stack and runs pgTAP on each PR; verify its latest successful result.
 - Test signup-trigger behavior and profile permissions as authenticated and anonymous users.
 - Test role assignment, RLS isolation, request/offer visibility, messaging privacy, and concurrent booking attempts with separate users.
 - Verify SQL functions and constraints against the target Supabase/PostgreSQL version.
