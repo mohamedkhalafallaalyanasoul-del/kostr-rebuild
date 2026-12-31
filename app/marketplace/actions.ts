@@ -669,14 +669,15 @@ export async function updateDraftShipmentAction(formData: FormData): Promise<voi
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { error } = await supabase.from("shipments").update({
+  const { data: updatedShipment, error } = await supabase.from("shipments").update({
     origin_country: originCountry, origin_city: originCity,
     destination_country: destinationCountry, destination_city: destinationCity,
     requested_handover_at: requestedHandoverAt ? parseUtcDateTime(requestedHandoverAt).toISOString() : null,
     weight_kg: weightKg, item_category: itemCategory, item_description: itemDescription,
     declared_value: declaredValue, currency_code: currencyCode
-  }).eq("id", shipmentId).eq("sender_id", user.id).eq("status", "draft");
-  if (error) redirect(`/shipments/${shipmentId}/edit?error=save`);
+  }).eq("id", shipmentId).eq("sender_id", user.id).eq("status", "draft")
+    .select("id").maybeSingle();
+  if (error || !updatedShipment) redirect(`/shipments/${shipmentId}/edit?error=save`);
   const { error: publishError } = await supabase.rpc("publish_shipment", { p_shipment_id: shipmentId });
   if (publishError) redirect(`/shipments/${shipmentId}/edit?error=submit`);
   redirect("/shipments?updated=resubmitted");
