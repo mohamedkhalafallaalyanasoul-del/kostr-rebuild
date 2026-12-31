@@ -57,7 +57,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         ))}
       </section>
       <section className="section">
-        <h2>{en ? "Paid campaigns awaiting review" : "الحملات المدفوعة بانتظار المراجعة"}</h2>
+        <h2>{en ? "Campaigns awaiting content review" : "الحملات الإعلانية بانتظار مراجعة المحتوى"}</h2>
         {(campaignResult.data ?? []).length === 0 ? <p className="muted">{en ? "No campaigns awaiting review." : "لا توجد حملات بانتظار المراجعة."}</p> : null}
         {(campaignResult.data ?? []).map((campaign) => (
           <article className="market-card" key={campaign.id}>
