@@ -207,6 +207,17 @@ export async function createOfferAction(formData: FormData): Promise<void> {
   redirect("/requests?created=offer");
 }
 
+export async function withdrawOfferAction(formData: FormData): Promise<void> {
+  const offerId = value(formData, "offerId");
+  if (!/^[0-9a-f-]{36}$/i.test(offerId)) redirect("/requests?error=invalid");
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.rpc("withdraw_pending_offer", { p_offer_id: offerId });
+  if (error) redirect("/requests?error=withdraw");
+  redirect("/requests?created=withdrawn");
+}
+
 export async function acceptOfferAction(formData: FormData): Promise<void> {
   const offerId = value(formData, "offerId");
   if (!/^[0-9a-f-]{36}$/i.test(offerId)) redirect("/requests?error=invalid");
