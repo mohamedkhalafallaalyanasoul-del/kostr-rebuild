@@ -20,7 +20,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <main className="home" dir={dir} lang={locale}>
-      <SiteHeader locale={locale} messages={messages} />
+      <SiteHeader locale={locale} messages={messages} pathname="/" />
 
       <header className="hero">
         <p className="mark">{messages.brand}</p>
