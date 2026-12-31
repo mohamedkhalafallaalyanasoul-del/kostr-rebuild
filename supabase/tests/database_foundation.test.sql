@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(53);
+select extensions.plan(56);
 
 select extensions.has_table('public', 'profiles', 'profiles table exists');
 select extensions.has_table('public', 'user_roles', 'user roles table exists');
@@ -154,6 +154,18 @@ select extensions.ok(
 select extensions.ok(
   not pg_catalog.has_table_privilege('authenticated', 'public.tracking_events', 'INSERT'),
   'tracking events cannot be forged with direct table inserts'
+);
+select extensions.ok(
+  pg_catalog.has_function_privilege('authenticated', 'public.cancel_unpaid_booking(uuid)', 'EXECUTE'),
+  'authenticated booking parties can cancel an unpaid booking through a controlled function'
+);
+select extensions.ok(
+  not pg_catalog.has_function_privilege('anon', 'public.cancel_unpaid_booking(uuid)', 'EXECUTE'),
+  'anonymous users cannot cancel bookings'
+);
+select extensions.ok(
+  not pg_catalog.has_table_privilege('authenticated', 'public.bookings', 'UPDATE'),
+  'users cannot bypass booking lifecycle functions with direct updates'
 );
 
 select * from extensions.finish();
