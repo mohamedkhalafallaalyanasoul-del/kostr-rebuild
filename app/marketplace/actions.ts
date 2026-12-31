@@ -112,3 +112,73 @@ export async function createShipmentAction(formData: FormData): Promise<void> {
   if (publishError) redirect("/shipments/new?error=publish");
   redirect("/dashboard?created=shipment");
 }
+
+
+export async function createShipmentRequestAction(formData: FormData): Promise<void> {
+  const shipmentId = value(formData, "shipmentId");
+  const tripId = value(formData, "tripId");
+  const message = value(formData, "message");
+  if (!/^[0-9a-f-]{36}$/i.test(shipmentId) || !/^[0-9a-f-]{36}$/i.test(tripId) || message.length > 1000) {
+    redirect("/trips?error=invalid");
+  }
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error: roleError } = await supabase.rpc("set_my_marketplace_role", { p_role: "sender" });
+  if (roleError) redirect("/trips?error=role");
+  const { error } = await supabase.from("shipment_requests").insert({
+    shipment_id: shipmentId,
+    trip_id: tripId,
+    sender_id: user.id,
+    message: message || null
+  });
+  if (error) redirect("/trips?error=request");
+  redirect("/requests?created=request");
+}
+
+export async function createOfferAction(formData: FormData): Promise<void> {
+  const requestId = value(formData, "requestId");
+  const amount = Number(value(formData, "amount"));
+  const message = value(formData, "message");
+  if (!/^[0-9a-f-]{36}$/i.test(requestId) || !Number.isFinite(amount) || amount < 0 || amount > 100000000 || message.length > 1000) {
+    redirect("/requests?error=invalid");
+  }
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error: roleError } = await supabase.rpc("set_my_marketplace_role", { p_role: "traveler" });
+  if (roleError) redirect("/requests?error=role");
+
+  const { data: request } = await supabase
+    .from("shipment_requests")
+    .select("id, shipment_id, trip_id, shipments(weight_kg), trips(currency_code)")
+    .eq("id", requestId)
+    .single();
+  if (!request) redirect("/requests?error=notfound");
+
+  const shipment = request.shipments as unknown as { weight_kg: number } | null;
+  const trip = request.trips as unknown as { currency_code: string } | null;
+  if (!shipment || !trip) redirect("/requests?error=notfound");
+
+  const { error } = await supabase.from("offers").insert({
+    request_id: requestId,
+    traveler_id: user.id,
+    amount,
+    currency_code: trip.currency_code,
+    weight_kg: shipment.weight_kg,
+    message: message || null
+  });
+  if (error) redirect("/requests?error=offer");
+  redirect("/requests?created=offer");
+}
+
+export async function acceptOfferAction(formData: FormData): Promise<void> {
+  const offerId = value(formData, "offerId");
+  if (!/^[0-9a-f-]{36}$/i.test(offerId)) redirect("/requests?error=invalid");
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { data, error } = await supabase.rpc("accept_offer_and_book", { p_offer_id: offerId });
+  if (error || !data) redirect("/requests?error=accept");
+  redirect("/requests?created=booking");
+}
