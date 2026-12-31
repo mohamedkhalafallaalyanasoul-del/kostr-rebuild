@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { randomUUID } from "node:crypto";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 function value(formData: FormData, key: string): string {
@@ -253,4 +254,95 @@ export async function updateProfileAction(formData: FormData): Promise<void> {
   }).eq("id", user.id);
   if (error) redirect("/profile?error=save");
   redirect("/profile?saved=1");
+}
+
+
+const allowedDocumentTypes = new Set(["passport", "national_id", "residence_permit", "other"]);
+const allowedEvidenceTypes = new Set(["image/jpeg", "image/png", "application/pdf"]);
+const maxPrivateUploadBytes = 10 * 1024 * 1024;
+
+export async function submitVerificationAction(formData: FormData): Promise<void> {
+  const documentType = value(formData, "documentType");
+  const file = formData.get("document");
+  if (!allowedDocumentTypes.has(documentType) || !(file instanceof File) ||
+      file.size <= 0 || file.size > maxPrivateUploadBytes ||
+      !allowedEvidenceTypes.has(file.type)) {
+    redirect("/verification?error=invalid");
+  }
+
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const extension = file.type === "application/pdf" ? "pdf" : file.type === "image/png" ? "png" : "jpg";
+  const path = `${user.id}/${randomUUID()}.${extension}`;
+  const { error: uploadError } = await supabase.storage
+    .from("identity-documents")
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (uploadError) redirect("/verification?error=upload");
+
+  const { error } = await supabase.from("user_verifications").insert({
+    user_id: user.id,
+    document_type: documentType,
+    document_path: path
+  });
+  if (error) {
+    await supabase.storage.from("identity-documents").remove([path]);
+    redirect("/verification?error=submit");
+  }
+  redirect("/verification?submitted=1");
+}
+
+export async function openDisputeAction(formData: FormData): Promise<void> {
+  const bookingId = value(formData, "bookingId");
+  const category = value(formData, "category");
+  const description = value(formData, "description");
+  if (!/^[0-9a-f-]{36}$/i.test(bookingId) || category.length < 2 ||
+      category.length > 80 || description.length < 10 || description.length > 5000) {
+    redirect("/disputes?error=invalid");
+  }
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { data, error } = await supabase.rpc("open_booking_dispute", {
+    p_booking_id: bookingId,
+    p_category: category,
+    p_description: description
+  });
+  if (error || !data) redirect("/disputes?error=open");
+  redirect("/disputes?opened=1");
+}
+
+export async function uploadDisputeEvidenceAction(formData: FormData): Promise<void> {
+  const disputeId = value(formData, "disputeId");
+  const note = value(formData, "note");
+  const file = formData.get("evidence");
+  if (!/^[0-9a-f-]{36}$/i.test(disputeId) || note.length > 1000 ||
+      !(file instanceof File) || file.size <= 0 || file.size > maxPrivateUploadBytes ||
+      !allowedEvidenceTypes.has(file.type)) {
+    redirect("/disputes?error=invalid");
+  }
+
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const extension = file.type === "application/pdf" ? "pdf" : file.type === "image/png" ? "png" : "jpg";
+  const path = `${user.id}/${disputeId}/${randomUUID()}.${extension}`;
+  const { error: uploadError } = await supabase.storage
+    .from("dispute-evidence")
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (uploadError) redirect("/disputes?error=upload");
+
+  const { error } = await supabase.from("dispute_evidence").insert({
+    dispute_id: disputeId,
+    uploaded_by: user.id,
+    storage_path: path,
+    note
+  });
+  if (error) {
+    await supabase.storage.from("dispute-evidence").remove([path]);
+    redirect("/disputes?error=evidence");
+  }
+  redirect("/disputes?evidence=added");
 }
