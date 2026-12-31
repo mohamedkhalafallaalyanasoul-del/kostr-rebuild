@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import {
   defaultLocale,
   getDirection,
@@ -22,18 +22,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <main className="home" dir={dir} lang={locale}>
-      <div className="lang-switch">
-        {locales.map((l) => (
-          <Link
-            key={l}
-            href={l === defaultLocale ? "/" : `/?lang=${l}`}
-            className={l === locale ? "active" : ""}
-            hrefLang={l}
-          >
-            {getLocaleLabel(l)}
-          </Link>
-        ))}
-      </div>
+      <LanguageSwitcher current={locale} />
 
       <header className="hero">
         <p className="mark">{messages.brand}</p>
