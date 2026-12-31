@@ -314,3 +314,42 @@ end;
 $$;
 revoke all on function public.record_ad_campaign_event(uuid, public.ad_event_type, text) from public, anon, authenticated;
 grant execute on function public.record_ad_campaign_event(uuid, public.ad_event_type, text) to service_role;
+
+
+-- Trusted bootstrap/operations can grant an initial administrator role.
+grant all on public.user_roles to service_role;
+grant execute on function public.is_platform_admin() to service_role;
+
+create or replace function public.review_agency_application(
+  p_agency_id uuid,
+  p_approve boolean,
+  p_note text default ''
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null or not public.is_platform_admin() then
+    raise exception 'Administrator access required' using errcode = '42501';
+  end if;
+
+  update public.agencies
+  set status = case when p_approve then 'approved'::public.agency_status else 'rejected'::public.agency_status end,
+      review_note = left(coalesce(p_note, ''), 1000),
+      reviewed_by = auth.uid(),
+      reviewed_at = now()
+  where id = p_agency_id and status = 'pending';
+
+  if not found then
+    raise exception 'Agency application is not pending review' using errcode = '22023';
+  end if;
+
+  insert into public.admin_audit_logs (actor_id, action, entity_type, entity_id, details)
+  values (auth.uid(), case when p_approve then 'approve' else 'reject' end,
+    'agency', p_agency_id::text, jsonb_build_object('note', left(coalesce(p_note, ''), 1000)));
+end;
+$$;
+revoke all on function public.review_agency_application(uuid, boolean, text) from public, anon;
+grant execute on function public.review_agency_application(uuid, boolean, text) to authenticated;
