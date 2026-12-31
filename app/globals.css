@@ -18,7 +18,34 @@ body {
 main.home {
   max-width: 42rem;
   margin: 0 auto;
-  padding: 2.5rem 1.25rem 4rem;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.lang-switch {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+  font-size: 0.9rem;
+}
+
+.lang-switch a {
+  color: #6b5e4e;
+  text-decoration: none;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.lang-switch a:hover {
+  border-color: #d4c9b8;
+  background: #efe9df;
+}
+
+.lang-switch a.active {
+  color: #1c1915;
+  border-color: #c4b7a4;
+  background: #efe9df;
+  font-weight: 600;
 }
 
 .hero {
