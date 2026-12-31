@@ -10,7 +10,7 @@ type PageProps = {
 
 /**
  * Placeholder only.
- * Authentication is not implemented yet (Phase 1 remaining work).
+ * Authentication is not implemented yet.
  */
 export default async function RegisterPage({ searchParams }: PageProps) {
   const params = searchParams ? await searchParams : {};
@@ -21,7 +21,7 @@ export default async function RegisterPage({ searchParams }: PageProps) {
 
   return (
     <main className="home" dir={dir} lang={locale}>
-      <SiteHeader locale={locale} messages={messages} />
+      <SiteHeader locale={locale} messages={messages} pathname="/register" />
       <h1>{messages.registerTitle}</h1>
       <p>{messages.authNotReady}</p>
       <p>
