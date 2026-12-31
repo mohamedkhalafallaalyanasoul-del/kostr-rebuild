@@ -32,7 +32,6 @@ export default async function ShipmentsPage({ searchParams }: { searchParams: Pr
           <p>{shipment.item_category}: {shipment.item_description}</p>
           {shipment.moderation_note ? <p className="form-error">{en ? "Review note:" : "ملاحظة المراجعة:"} {shipment.moderation_note}</p> : null}
           {shipment.status === "draft" ? <p><Link className="btn" href={`/shipments/${shipment.id}/edit`}>{en ? "Edit and resubmit" : "تعديل وإعادة إرسال"}</Link></p> : null}
-          {shipment.moderation_note ? <p className="form-error">{en ? "Review note:" : "ملاحظة المراجعة:"} {shipment.moderation_note}</p> : null}
         </article>
       ))}
       <Link href="/trips">{en ? "Browse trips" : "تصفح الرحلات"}</Link>
