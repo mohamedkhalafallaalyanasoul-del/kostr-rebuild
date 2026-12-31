@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(21);
+select extensions.plan(26);
 
 select extensions.has_table('public', 'profiles', 'profiles table exists');
 select extensions.has_table('public', 'user_roles', 'user roles table exists');
@@ -21,10 +21,15 @@ select extensions.has_table('public', 'payment_events', 'payment events table ex
 select extensions.has_table('public', 'platform_commissions', 'platform commissions table exists');
 select extensions.has_table('public', 'payouts', 'payouts table exists');
 select extensions.has_table('public', 'payment_refunds', 'payment refunds table exists');
+select extensions.has_table('public', 'user_verifications', 'user verification submissions table exists');
+select extensions.has_table('public', 'prohibited_item_categories', 'prohibited item catalogue exists');
+select extensions.has_table('public', 'reviews', 'reviews table exists');
+select extensions.has_table('public', 'disputes', 'disputes table exists');
+select extensions.has_table('public', 'dispute_evidence', 'dispute evidence table exists');
 
 select extensions.ok(
   (
-    select count(*) = 17
+    select count(*) = 22
     from pg_catalog.pg_class c
     join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public'
@@ -34,7 +39,8 @@ select extensions.ok(
         'shipment_requests', 'offers', 'bookings',
         'booking_status_history', 'conversations',
         'messages', 'notifications', 'platform_settings', 'payment_intents',
-        'payment_events', 'platform_commissions', 'payouts', 'payment_refunds'
+        'payment_events', 'platform_commissions', 'payouts', 'payment_refunds',
+        'user_verifications', 'prohibited_item_categories', 'reviews', 'disputes', 'dispute_evidence'
       ])
       and c.relrowsecurity
   ),
@@ -52,6 +58,15 @@ select extensions.ok(
 select extensions.ok(
   not pg_catalog.has_table_privilege('authenticated', 'public.payment_events', 'SELECT'),
   'payment provider event payloads are not readable by users'
+);
+
+select extensions.ok(
+  not pg_catalog.has_table_privilege('authenticated', 'public.user_verifications', 'UPDATE'),
+  'users cannot self-approve or change verification status'
+);
+select extensions.ok(
+  exists (select 1 from storage.buckets where id = 'identity-documents' and public = false),
+  'identity document bucket is private'
 );
 
 select * from extensions.finish();
