@@ -598,3 +598,22 @@ export async function cancelUnpaidBookingAction(formData: FormData): Promise<voi
   if (error) redirect("/bookings?error=cancel");
   redirect("/bookings?updated=cancelled");
 }
+
+
+export async function reviewShipmentModerationAction(formData: FormData): Promise<void> {
+  const shipmentId = value(formData, "shipmentId");
+  const decision = value(formData, "decision");
+  const note = value(formData, "note");
+  if (!/^[0-9a-f-]{36}$/i.test(shipmentId) ||
+      !["approved", "rejected", "requires_changes"].includes(decision) || note.length > 1500) {
+    redirect("/admin?error=shipment");
+  }
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.rpc("review_shipment_moderation", {
+    p_shipment_id: shipmentId, p_decision: decision, p_note: note
+  });
+  if (error) redirect("/admin?error=shipment");
+  redirect("/admin?updated=shipment");
+}
