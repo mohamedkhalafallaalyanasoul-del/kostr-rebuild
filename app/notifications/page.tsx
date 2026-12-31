@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import Link from "next/link";\nimport { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { markNotificationReadAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -28,7 +28,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
           <h2>{notification.title}</h2>
           <p>{notification.body}</p>
           <p className="muted">{new Date(notification.created_at).toLocaleString("ar")}</p>
-          {notification.target_path ? <a href={notification.target_path}>فتح</a> : null}
+          {notification.target_path ? <Link href={notification.target_path}>فتح</Link> : null}
           {!notification.read_at ? (
             <form action={markNotificationReadAction}>
               <input type="hidden" name="notificationId" value={notification.id} />
