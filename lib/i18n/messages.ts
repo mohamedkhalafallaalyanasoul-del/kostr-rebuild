@@ -48,15 +48,15 @@ const ar: Messages = {
     "المسافر ينشر رحلته والوزن المتاح. المرسل يبحث عن رحلة مناسبة ويرسل طلبًا. بعد الاتفاق يتم الحجز والمتابعة والتقييم داخل المنصة.",
   statusTitle: "حالة المشروع الحالية",
   statusIntro:
-    "التسجيل والدخول والملف الشخصي مهيأة عبر Supabase. أُضيفت صفحات الرحلات والشحنات والطلبات والعروض والحجوزات والمحادثات والإشعارات، لكن اختبار قاعدة البيانات الفعلية والتتبع والدفع ما زالت مطلوبة.",
+    "يحتوي فرع التطوير على سوق الرحلات والشحنات والطلبات والعروض والحجوزات والمطابقة الأولية والمحادثات والإشعارات وإثباتات التسليم ومراجعات السلامة. اجتازت migrations واختبارات RLS المحلية فحوص CI؛ ربط مشروع Supabase الفعلي والدفع والنشر ما زالت خطوات خارجية.",
   statusItems: [
-    "التسجيل وتسجيل الدخول متوفران",
-    "أُضيفت جداول الرحلات والشحنات والطلبات والعروض والحجوزات في فرع التطوير",
-    "واجهات السوق الأساسية مرتبطة بعمليات Supabase، لكن migrations لم تُختبر على مشروع فعلي بعد",
-    "الدفع والتتبع والتقييمات والنزاعات لم تُنفذ بعد"
+    "التسجيل والدخول والملف الشخصي متاحة عبر Supabase",
+    "نشر الرحلات والشحنات وطلبات المطابقة والعروض والحجوزات والمطابقة الأولية متاحة",
+    "تُختبر migrations وRLS محليًا في CI؛ لم تُطبّق بعد على مشروع Supabase مملوك",
+    "توجد وظائف أولية للتتبع والتقييمات والنزاعات؛ الدفع الحقيقي ومزامنة الناقل الخارجي غير متاحين بعد"
   ],
   statusNext:
-    "الخطوة التالية: اختبار قاعدة البيانات وصلاحياتها، ثم ربط صفحات الرحلات والشحنات والطلبات والحجوزات.",
+    "المتبقي قبل الإنتاج: مشروع Supabase فعلي، مزود دفع مناسب، إعداد الاستضافة والمهام المجدولة، ثم اختبارات تشغيلية.",
   languagesTitle: "اللغات",
   defaultLanguage: "اللغة الافتراضية",
   supportedLanguages: "اللغات المعتمدة حاليًا",
@@ -83,7 +83,7 @@ const ar: Messages = {
   dashboardTitle: "لوحة التحكم",
   dashboardWelcome: "مرحبًا",
   dashboardHint:
-    "حسابك متاح. نُفذت واجهات الرحلات والشحنات والطلبات والعروض والحجوزات والمحادثات والإشعارات في فرع التطوير، وما زالت اختبارات قاعدة البيانات والدفع والتتبع مطلوبة."
+    "حسابك متاح. يمكنك إدارة الرحلات والشحنات والمطابقات والطلبات والعروض والحجوزات والمحادثات والإشعارات. بعض الخدمات الخارجية، ومنها الدفع الحقيقي والتتبع المباشر، تتطلب تكاملات إضافية."
 };
 
 const en: Messages = {
@@ -96,14 +96,14 @@ const en: Messages = {
     "A traveler publishes their trip and available weight. A sender searches for a suitable trip and submits a request. After agreement, booking, tracking, and reviews happen inside the platform.",
   statusTitle: "Current project status",
   statusIntro:
-    "Sign-up and login are prepared through Supabase. The database foundation for trips, shipments, and bookings has been added, while marketplace screens and database tests are still in progress.",
+    "The development branch includes trip and shipment publishing, ranked exact-route matching, requests, offers, bookings, private chat, notifications, safety moderation, delivery proofs, reviews, and disputes. Local migration and RLS checks run in CI; a user-owned Supabase project, real payments, and deployment remain external.",
   statusItems: [
-    "Sign up and log in are available",
-    "Trip, shipment, request, offer, and booking tables are added on the development branch",
-    "Marketplace screens are not connected to the database and migrations are not tested yet",
-    "Payments, chat, tracking, and reviews are not implemented yet"
+    "Sign up, login, and profile management are available",
+    "Trip and shipment publishing, ranked matching, requests, offers, and booking workflows are implemented",
+    "Migrations and RLS are tested locally in CI, but have not been applied to an owner-controlled Supabase project",
+    "Basic chat, tracking milestones, reviews, and disputes exist; real payment processing and external carrier tracking are not integrated"
   ],
-  statusNext: "Next: validate database security and migrations, then connect trip, shipment, request, and booking screens.",
+  statusNext: "Before production: connect an owner-controlled Supabase project, select and integrate a payment provider, configure hosting and scheduled jobs, and run operational smoke tests.",
   languagesTitle: "Languages",
   defaultLanguage: "Default language",
   supportedLanguages: "Currently supported languages",
@@ -130,7 +130,7 @@ const en: Messages = {
   dashboardTitle: "Dashboard",
   dashboardWelcome: "Welcome",
   dashboardHint:
-    "Your account is available. Marketplace publishing, requests, offers, bookings, private booking chat, and notifications are present on the development branch; database integration tests and payment/tracking remain outstanding."
+    "Your account is available. You can manage trips, shipments, matches, requests, offers, bookings, private conversations, and notifications. Real payment processing and live carrier tracking still require external integrations."
 };
 
 const dictionaries: Record<Locale, Messages> = {
