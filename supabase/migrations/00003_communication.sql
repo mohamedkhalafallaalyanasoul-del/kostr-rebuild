@@ -34,12 +34,9 @@ create policy "Conversation members can read conversations"
     where cm.conversation_id = id and cm.user_id = (select auth.uid())
   ));
 
-create policy "Users can read membership for their conversations"
+create policy "Users can read their own conversation memberships"
   on public.conversation_members for select to authenticated
-  using (user_id = (select auth.uid()) or exists (
-    select 1 from public.conversation_members mine
-    where mine.conversation_id = conversation_id and mine.user_id = (select auth.uid())
-  ));
+  using (user_id = (select auth.uid()));
 
 create policy "Conversation members can read messages"
   on public.messages for select to authenticated
