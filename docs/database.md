@@ -6,7 +6,8 @@ Committed migrations are source-controlled changes, not proof that they have bee
 
 - `00001_profiles.sql`: profiles, own-row RLS, restricted client-updatable columns, and auth-user profile creation trigger.
 - `00002_core_marketplace.sql`: sender/traveler roles, trips, shipments, requests, offers, bookings, booking history, RLS, publishing RPCs, and atomic offer acceptance with capacity reservation.
-- `00003_communication.sql`: private booking conversations, conversation members, member-only messages, private notifications, booking-created notification trigger, and conversation backfill.
+- `00003_communication.sql`: private booking conversations, member-only messages, notifications, and booking/message notification triggers.
+- `00004_payments_foundation.sql`: provider-neutral payment intents/events, commission ledger, payouts/refunds, and service-role-only payment/refund RPCs.
 - The duplicate `00001_profiles_placeholder.sql` was removed to avoid duplicate migration versions.
 
 ## Implemented behavior
@@ -20,11 +21,11 @@ Committed migrations are source-controlled changes, not proof that they have bee
 
 ## Important limitations
 
-- No payment provider is integrated. `awaiting_payment` is not proof of payment, escrow, insurance, or a confirmed paid booking.
-- Payment timeout, unpaid-booking expiry/capacity release, booking cancellation, later tracking transitions, and dispute workflows are not implemented.
+- No payment provider is integrated. A provider-neutral ledger exists, but `awaiting_payment` is not proof of payment, escrow, insurance, or a confirmed paid booking. Only a trusted server/webhook with verified provider signatures may call payment confirmation RPCs.
+- Payment timeout, unpaid-booking expiry/capacity release, booking cancellation, automated payouts, later tracking transitions, and dispute workflows are not implemented.
 - Advanced matching/ranking, tracking events, delivery proofs, message attachments, and operational moderation are not implemented.
 - Item-category and prohibited-goods review still needs a controlled catalogue and human moderation; free-text descriptions alone are not a safety control.
-- Notifications currently cover booking creation; complete event coverage and delivery channels are not implemented.
+- Notifications cover booking creation, new messages, payment success/failure, and refund confirmation; complete event coverage and delivery channels are not implemented.
 
 ## Remaining schema domains
 
@@ -37,8 +38,8 @@ Committed migrations are source-controlled changes, not proof that they have bee
 ### Communication and tracking
 - `message_attachments`, `tracking_events`, `handover_confirmations`, `delivery_confirmations`.
 
-### Payments
-- `payments`, `payment_events`, `payment_refunds`, `payouts`, `platform_commissions`.
+### Payments (remaining)
+- Provider adapter, hosted checkout, signed webhook endpoint, automated payout execution, settlement reconciliation, and complete refund policy.
 
 ### Trust and safety
 - `reviews`, `disputes`, `dispute_evidence`, `prohibited_item_categories`.
