@@ -21,12 +21,14 @@ Committed migrations are source-controlled changes, not proof that they have bee
 - Senders can submit shipment requests against published trips; trip owners can submit offers.
 - Accepting an offer locks the shipment and trip, checks capacity, creates an `awaiting_payment` booking, reserves capacity atomically, and rejects competing requests/offers for the shipment.
 - A conversation is created for each booking and restricted to its two parties. Messages and notifications have user-scoped RLS.
-- Basic trip route/date filters and request, offer, booking, conversation, notification, profile, agency, campaign-management, and admin queues for agency, campaign, identity, review, and dispute moderation exist.\n- Agency campaigns require approval and trusted server-side payment confirmation; only paid, approved, in-window campaigns are publicly readable.
+- Basic trip route/date filters and request, offer, booking, conversation, notification, profile, agency, campaign-management, and admin queues for agency, campaign, identity, review, and dispute moderation exist.
+- Agency campaigns require approval and trusted server-side payment confirmation; only paid, approved, in-window campaigns are publicly readable.
 
 ## Important limitations
 
 - No payment provider is integrated. A provider-neutral ledger exists, but `awaiting_payment` is not proof of payment, escrow, insurance, or a confirmed paid booking. Only a trusted server/webhook with verified provider signatures may call payment confirmation RPCs.
-- Unpaid-booking expiry and capacity release are implemented as a service-role function and secured scheduled-maintenance endpoint; a deployment scheduler and server secrets must be configured.\n- Handover and delivery confirmation milestones plus booking-party tracking history are implemented. Delivery proofs/attachments and automated payouts remain outstanding.
+- Unpaid-booking expiry and capacity release are implemented as a service-role function and secured scheduled-maintenance endpoint; a deployment scheduler and server secrets must be configured.
+- Handover and delivery confirmation milestones plus booking-party tracking history are implemented. Delivery proofs/attachments and automated payouts remain outstanding.
 - Advanced matching/ranking, delivery proof attachments, message attachments, payment provider callbacks, and full operational moderation remain outstanding.
 - Item-category and prohibited-goods review still needs a controlled catalogue and human moderation; free-text descriptions alone are not a safety control.
 - Notifications cover booking creation, new messages, payment success/failure, and refund confirmation; complete event coverage and delivery channels are not implemented.
