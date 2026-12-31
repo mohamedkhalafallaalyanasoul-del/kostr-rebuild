@@ -172,10 +172,6 @@ revoke all on public.dispute_evidence from anon, authenticated;
 grant select on public.dispute_evidence to authenticated;
 grant insert (dispute_id, uploaded_by, storage_path, note) on public.dispute_evidence to authenticated;
 grant all on public.dispute_evidence to service_role;
-create trigger disputes_evidence_storage_placeholder
-  before insert on public.dispute_evidence
-  for each row execute function public.set_updated_at();
-
 -- Private storage buckets. Users can only upload/read objects under their own
 -- UUID folder; server-side moderation uses the service role.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
