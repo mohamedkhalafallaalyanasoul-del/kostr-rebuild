@@ -125,7 +125,7 @@ export async function createShipmentAction(formData: FormData): Promise<void> {
   if (error || !data) redirect("/shipments/new?error=create");
   const { error: publishError } = await supabase.rpc("publish_shipment", { p_shipment_id: data.id });
   if (publishError) redirect("/shipments/new?error=publish");
-  redirect("/dashboard?created=shipment");
+  redirect("/dashboard?created=shipment_pending");
 }
 
 
