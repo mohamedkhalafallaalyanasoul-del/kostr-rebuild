@@ -17,13 +17,14 @@ export default async function ShipmentsPage({ searchParams }: { searchParams: Pr
   const shipments = data ?? [];
   const locale = resolveLocale(lang);
   const messages = getMessages(locale);
+  const en = locale === "en";
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
       <SiteHeader locale={locale} messages={messages} pathname="/shipments" />
       <p className="mark">SENDER</p>
-      <h1>شحناتي</h1>
-      <p><Link href="/shipments/new" className="btn primary">إنشاء شحنة جديدة</Link></p>
-      {shipments.length === 0 ? <p className="section">لم تنشئ أي شحنات بعد.</p> : null}
+      <h1>{en ? "My shipments" : "شحناتي"}</h1>
+      <p><Link href="/shipments/new" className="btn primary">{en ? "Create shipment" : "إنشاء شحنة جديدة"}</Link></p>
+      {shipments.length === 0 ? <p className="section">{en ? "You have not created any shipments yet." : "لم تنشئ أي شحنات بعد."}</p> : null}
       {shipments.map((shipment) => (
         <article className="market-card" key={shipment.id}>
           <h2>{shipment.origin_city}، {shipment.origin_country} ← {shipment.destination_city}، {shipment.destination_country}</h2>
@@ -31,7 +32,7 @@ export default async function ShipmentsPage({ searchParams }: { searchParams: Pr
           <p>{shipment.item_category}: {shipment.item_description}</p>
         </article>
       ))}
-      <Link href="/trips">تصفح الرحلات</Link>
+      <Link href="/trips">{en ? "Browse trips" : "تصفح الرحلات"}</Link>
     </main>
   );
 }
