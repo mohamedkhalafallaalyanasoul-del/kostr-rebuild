@@ -3,11 +3,11 @@ import { notFound, redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { sendMessageAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { defaultLocale, getDirection } from "@/lib/locales";
-import { getMessages } from "@/lib/i18n/messages";
+import { getDirection } from "@/lib/locales";
+import { getMessages } from "@/lib/i18n/messages";\nimport { resolveLocale } from "@/lib/i18n/get-locale";
 
-export default async function ConversationPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default async function ConversationPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ lang?: string }> }) {
+  const { id } = await params;\n  const { lang } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
@@ -18,7 +18,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
     .select("id,sender_id,body,created_at").eq("conversation_id", id)
     .order("created_at", { ascending: true }).limit(500);
   const messages = data ?? [];
-  const locale = defaultLocale;
+  const locale = resolveLocale(lang);
   const dictionary = getMessages(locale);
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
