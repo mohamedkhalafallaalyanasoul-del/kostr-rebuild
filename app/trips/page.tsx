@@ -51,7 +51,7 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
   if (user) {
     const { data } = await supabase.from("shipments")
       .select("id,origin_city,destination_city,weight_kg")
-      .eq("sender_id", user.id).eq("status", "open").order("created_at", { ascending: false });
+      .eq("sender_id", user.id).eq("status", "open").eq("moderation_status", "approved").order("created_at", { ascending: false });
     shipmentRows = (data ?? []) as typeof shipmentRows;
   }
   const trips = (tripRows ?? []) as unknown as Trip[];
