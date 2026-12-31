@@ -1,9 +1,11 @@
-import Link from "next/link";\nimport { redirect } from "next/navigation";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { markNotificationReadAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDirection } from "@/lib/locales";
-import { getMessages } from "@/lib/i18n/messages";\nimport { resolveLocale } from "@/lib/i18n/get-locale";
+import { getMessages } from "@/lib/i18n/messages";
+import { resolveLocale } from "@/lib/i18n/get-locale";
 
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ error?: string; lang?: string }> }) {
   const { error, lang } = await searchParams;
