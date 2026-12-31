@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createShipmentRequestAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { defaultLocale, getDirection } from "@/lib/locales";
-import { getMessages } from "@/lib/i18n/messages";
+import { getDirection } from "@/lib/locales";
+import { getMessages } from "@/lib/i18n/messages";\nimport { resolveLocale } from "@/lib/i18n/get-locale";
 
 type Trip = {
   id: string; origin_city: string; origin_country: string;
@@ -14,8 +14,8 @@ type Trip = {
   currency_code: string; notes: string | null;
 };
 
-export default async function TripsPage({ searchParams }: { searchParams: Promise<{ error?: string; origin?: string; destination?: string; after?: string }> }) {
-  const { error, origin = "", destination = "", after = "" } = await searchParams;
+export default async function TripsPage({ searchParams }: { searchParams: Promise<{ error?: string; origin?: string; destination?: string; after?: string; lang?: string }> }) {
+  const { error, origin = "", destination = "", after = "", lang } = await searchParams;
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   let tripQuery = supabase.from("trips")
@@ -33,7 +33,7 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
     shipmentRows = (data ?? []) as typeof shipmentRows;
   }
   const trips = (tripRows ?? []) as unknown as Trip[];
-  const locale = defaultLocale;
+  const locale = resolveLocale(lang);
   const messages = getMessages(locale);
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
