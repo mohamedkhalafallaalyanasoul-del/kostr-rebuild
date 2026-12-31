@@ -44,7 +44,8 @@ select extensions.ok(
         'booking_status_history', 'conversations',
         'messages', 'notifications', 'platform_settings', 'payment_intents',
         'payment_events', 'platform_commissions', 'payouts', 'payment_refunds',
-        'user_verifications', 'prohibited_item_categories', 'reviews', 'disputes', 'dispute_evidence',\n        'agencies', 'advertising_campaigns', 'ad_campaign_events', 'admin_audit_logs'
+        'user_verifications', 'prohibited_item_categories', 'reviews', 'disputes', 'dispute_evidence',
+        'agencies', 'advertising_campaigns', 'ad_campaign_events', 'admin_audit_logs'
       ])
       and c.relrowsecurity
   ),
