@@ -1,55 +1,75 @@
-import { defaultLocale, locales } from "@/lib/locales";
+import Link from "next/link";
+import {
+  defaultLocale,
+  getDirection,
+  getLocaleLabel,
+  isLocale,
+  locales,
+  type Locale
+} from "@/lib/locales";
+import { getMessages } from "@/lib/i18n/messages";
 
-export default function HomePage() {
+type HomePageProps = {
+  searchParams?: Promise<{ lang?: string }>;
+};
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const params = searchParams ? await searchParams : {};
+  const requested = params.lang;
+  const locale: Locale = requested && isLocale(requested) ? requested : defaultLocale;
+  const messages = getMessages(locale);
+  const dir = getDirection(locale);
+
   return (
-    <main className="home">
+    <main className="home" dir={dir} lang={locale}>
+      <div className="lang-switch">
+        {locales.map((l) => (
+          <Link
+            key={l}
+            href={l === defaultLocale ? "/" : `/?lang=${l}`}
+            className={l === locale ? "active" : ""}
+            hrefLang={l}
+          >
+            {getLocaleLabel(l)}
+          </Link>
+        ))}
+      </div>
+
       <header className="hero">
-        <p className="mark">KOSTR</p>
-        <h1>سوق مشاركة سعة الأمتعة عبر الحدود</h1>
-        <p className="lead">
-          منصة تربط المرسلين بالمسافرين الذين لديهم مساحة أو وزن متاح في أمتعتهم،
-          لتنظيم الشحن من شخص إلى شخص بطريقة واضحة ومنظمة.
-        </p>
+        <p className="mark">{messages.brand}</p>
+        <h1>{messages.tagline}</h1>
+        <p className="lead">{messages.lead}</p>
       </header>
 
       <section className="section">
-        <h2>الفكرة</h2>
-        <p>
-          المسافر ينشر رحلته والوزن المتاح. المرسل يبحث عن رحلة مناسبة ويرسل طلبًا.
-          بعد الاتفاق يتم الحجز والمتابعة والتقييم داخل المنصة.
-        </p>
+        <h2>{messages.ideaTitle}</h2>
+        <p>{messages.ideaBody}</p>
       </section>
 
       <section className="section">
-        <h2>حالة المشروع الحالية</h2>
-        <p>
-          هذا المستودع في مرحلة الأساس (Foundation). الهيكل موجود، واللغتان
-          العربية والإنجليزية معتمدتان فقط، واتجاه الواجهة الافتراضي من اليمين
-          لليسار.
-        </p>
+        <h2>{messages.statusTitle}</h2>
+        <p>{messages.statusIntro}</p>
         <ul>
-          <li>لا يوجد تسجيل دخول بعد</li>
-          <li>لا يوجد نشر رحلات أو طلبات إرسال</li>
-          <li>لا يوجد دفع أو محادثات أو تقييمات</li>
-          <li>قاعدة البيانات وSupabase Auth لم يُفعّلا بعد</li>
+          {messages.statusItems.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
         </ul>
-        <p>
-          الميزات ستُبنى على مراحل حسب وثيقة المواصفات الكاملة، بدءًا من الحسابات
-          والملفات الشخصية ثم الرحلات والشحنات.
-        </p>
+        <p>{messages.statusNext}</p>
       </section>
 
       <section className="section">
-        <h2>اللغات</h2>
+        <h2>{messages.languagesTitle}</h2>
         <p>
-          اللغة الافتراضية: {defaultLocale === "ar" ? "العربية" : "English"}
+          {messages.defaultLanguage}: {getLocaleLabel(defaultLocale)}
         </p>
-        <p>اللغات المعتمدة حاليًا: {locales.join(" · ")}</p>
-        <p className="muted">الفرنسية والهندية والصينية خارج النطاق في هذه المرحلة.</p>
+        <p>
+          {messages.supportedLanguages}: {locales.map(getLocaleLabel).join(" · ")}
+        </p>
+        <p className="muted">{messages.outOfScopeLanguages}</p>
       </section>
 
       <footer className="footer">
-        <p>KOSTR — International Luggage Space Sharing & Shipping Marketplace</p>
+        <p>{messages.footer}</p>
       </footer>
     </main>
   );
