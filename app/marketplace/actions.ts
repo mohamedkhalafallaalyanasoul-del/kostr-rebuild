@@ -660,7 +660,7 @@ export async function updateDraftShipmentAction(formData: FormData): Promise<voi
     !/^[0-9a-f-]{36}$/i.test(shipmentId) || !contentsConfirmed ||
     ![originCountry, originCity, destinationCountry, destinationCity, itemCategory, itemDescription].every((v) => validText(v, 500)) ||
     (originCountry === destinationCountry && originCity === destinationCity) ||
-    !validOptionalDate(requestedHandoverAt) ||
+    !validOptionalFutureDate(requestedHandoverAt) ||
     !Number.isFinite(weightKg) || weightKg <= 0 || weightKg > 500 ||
     (declaredValue !== null && (!Number.isFinite(declaredValue) || declaredValue < 0)) ||
     !/^[A-Z]{3}$/.test(currencyCode)
