@@ -21,6 +21,11 @@ export default async function DisputesPage({ searchParams }: { searchParams: Pro
     .select("id,status,trips(origin_city,destination_city),shipments(item_category)")
     .in("status", ["confirmed", "ready_for_handover", "in_progress", "delivered"])
     .order("created_at", { ascending: false });
+  const eligibleBookings = (bookingRows ?? []) as unknown as {
+    id: string; status: string;
+    trips: { origin_city: string; destination_city: string } | null;
+    shipments: { item_category: string } | null;
+  }[];
   const { data: disputeRows } = await supabase.from("disputes")
     .select("id,booking_id,opened_by,category,description,status,created_at,dispute_evidence(id,note,created_at,storage_path)")
     .order("created_at", { ascending: false });
@@ -45,8 +50,8 @@ export default async function DisputesPage({ searchParams }: { searchParams: Pro
       {params.error ? <p className="form-error">{en ? "Could not complete the action. Check booking status and file details." : "تعذر تنفيذ العملية. تحقق من حالة الحجز وبيانات الملف."}</p> : null}
       <section className="section">
         <h2>{en ? "Open a dispute" : "فتح نزاع"}</h2>
-        {(bookingRows ?? []).length === 0 ? <p className="muted">{en ? "No eligible bookings are available." : "لا توجد حجوزات مؤهلة لفتح نزاع."}</p> : null}
-        {(bookingRows ?? []).map((booking) => (
+        {eligibleBookings.length === 0 ? <p className="muted">{en ? "No eligible bookings are available." : "لا توجد حجوزات مؤهلة لفتح نزاع."}</p> : null}
+        {eligibleBookings.map((booking) => (
           <form action={openDisputeAction} className="auth-form market-card" key={booking.id}>
             <input type="hidden" name="bookingId" value={booking.id} />
             <p>{booking.shipments?.item_category ?? (en ? "Shipment" : "شحنة")} · {booking.trips?.origin_city ?? "—"} ← {booking.trips?.destination_city ?? "—"}</p>
