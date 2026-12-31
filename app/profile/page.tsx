@@ -2,10 +2,10 @@ import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { updateProfileAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { defaultLocale, getDirection } from "@/lib/locales";
-import { getMessages } from "@/lib/i18n/messages";
+import { getDirection } from "@/lib/locales";
+import { getMessages } from "@/lib/i18n/messages";\nimport { resolveLocale } from "@/lib/i18n/get-locale";
 
-export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string; lang?: string }> }) {
   const params = await searchParams;
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
@@ -13,7 +13,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const { data: profile } = await supabase.from("profiles")
     .select("full_name,phone,country_code,city,preferred_locale,bio")
     .eq("id", user.id).maybeSingle();
-  const locale = defaultLocale;
+  const locale = resolveLocale(params.lang);
   const dictionary = getMessages(locale);
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
