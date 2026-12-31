@@ -48,15 +48,15 @@ const ar: Messages = {
     "المسافر ينشر رحلته والوزن المتاح. المرسل يبحث عن رحلة مناسبة ويرسل طلبًا. بعد الاتفاق يتم الحجز والمتابعة والتقييم داخل المنصة.",
   statusTitle: "حالة المشروع الحالية",
   statusIntro:
-    "مرحلة الأساس تعمل. الحسابات متاحة للتجربة. الرحلات والشحنات والدفع لم تُبنَ بعد.",
+    "التسجيل والدخول مهيآن عبر Supabase. أُضيف أساس قاعدة بيانات الرحلات والشحنات والحجوزات، لكن واجهات السوق واختبارات قاعدة البيانات ما زالت قيد التنفيذ.",
   statusItems: [
     "التسجيل وتسجيل الدخول متوفران",
-    "لا يوجد نشر رحلات أو طلبات إرسال بعد",
-    "لا يوجد دفع أو محادثات أو تقييمات بعد",
-    "لوحة التحكم أساسية فقط"
+    "أُضيفت جداول الرحلات والشحنات والطلبات والعروض والحجوزات في فرع التطوير",
+    "لم تُربط واجهات السوق بقاعدة البيانات ولم تُختبر migrations بعد",
+    "الدفع والمحادثات والتتبع والتقييمات لم تُنفذ بعد"
   ],
   statusNext:
-    "الخطوة التالية: الملفات الشخصية، ثم نشر الرحلات وطلبات الإرسال.",
+    "الخطوة التالية: اختبار قاعدة البيانات وصلاحياتها، ثم ربط صفحات الرحلات والشحنات والطلبات والحجوزات.",
   languagesTitle: "اللغات",
   defaultLanguage: "اللغة الافتراضية",
   supportedLanguages: "اللغات المعتمدة حاليًا",
@@ -83,7 +83,7 @@ const ar: Messages = {
   dashboardTitle: "لوحة التحكم",
   dashboardWelcome: "مرحبًا",
   dashboardHint:
-    "أنت داخل حسابك. نشر الرحلات وطلبات الإرسال سيأتيان في المرحلة التالية."
+    "حسابك متاح. أساس قاعدة بيانات السوق أُضيف في فرع التطوير، وواجهات الرحلات والشحنات وربطها بالخدمات ما زالت قيد البناء."
 };
 
 const en: Messages = {
@@ -96,14 +96,14 @@ const en: Messages = {
     "A traveler publishes their trip and available weight. A sender searches for a suitable trip and submits a request. After agreement, booking, tracking, and reviews happen inside the platform.",
   statusTitle: "Current project status",
   statusIntro:
-    "Foundation is active. Accounts work for testing. Trips, shipments, and payments are not built yet.",
+    "Sign-up and login are prepared through Supabase. The database foundation for trips, shipments, and bookings has been added, while marketplace screens and database tests are still in progress.",
   statusItems: [
     "Sign up and log in are available",
-    "Trip publishing and shipment requests are not built yet",
-    "Payments, chat, and reviews are not built yet",
-    "Dashboard is basic only"
+    "Trip, shipment, request, offer, and booking tables are added on the development branch",
+    "Marketplace screens are not connected to the database and migrations are not tested yet",
+    "Payments, chat, tracking, and reviews are not implemented yet"
   ],
-  statusNext: "Next: profiles, then trip publishing and shipment requests.",
+  statusNext: "Next: validate database security and migrations, then connect trip, shipment, request, and booking screens.",
   languagesTitle: "Languages",
   defaultLanguage: "Default language",
   supportedLanguages: "Currently supported languages",
@@ -130,7 +130,7 @@ const en: Messages = {
   dashboardTitle: "Dashboard",
   dashboardWelcome: "Welcome",
   dashboardHint:
-    "You are signed in. Trip publishing and shipment requests come in the next phase."
+    "Your account is available. The marketplace database foundation is on the development branch; trip and shipment screens and service integration are still being built."
 };
 
 const dictionaries: Record<Locale, Messages> = {
