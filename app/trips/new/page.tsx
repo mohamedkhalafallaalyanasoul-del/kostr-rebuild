@@ -15,7 +15,7 @@ export default async function NewTripPage({ searchParams }: { searchParams: Prom
       <SiteHeader locale={locale} messages={messages} pathname="/trips/new" />
       <p className="mark">{en ? "TRAVELER" : "المسافر"}</p>
       <h1>{en ? "Publish a new trip" : "نشر رحلة جديدة"}</h1>
-      <p className="muted">{en ? "Enter the trip details and available luggage capacity. The trip will be published after validation." : "أدخل بيانات الرحلة والسعة المتاحة. ستُ{en ? "Publish trip" : "نشر الرحلة"} بعد التحقق من البيانات."}</p>
+      <p className="muted">{en ? "Enter the trip details and available luggage capacity. The trip will be published after validation." : "أدخل بيانات الرحلة والسعة المتاحة. ستُنشر الرحلة بعد التحقق من البيانات."}</p>
       {error ? <p className="form-error">{en ? "The trip could not be published. Check the details and your account configuration." : "تعذر نشر الرحلة. راجع البيانات وتأكد من إعداد قاعدة البيانات وصلاحيات الحساب."}</p> : null}
       <form action={createTripAction} className="auth-form">
         <label className="field">{en ? "Origin country" : "بلد المغادرة"}<input name="originCountry" required maxLength={120} /></label>
@@ -28,7 +28,7 @@ export default async function NewTripPage({ searchParams }: { searchParams: Prom
         <label className="field">{en ? "Price per kilogram" : "السعر لكل كيلوغرام"}<input name="pricePerKg" type="number" min="0" step="0.01" required /></label>
         <label className="field">{en ? "Currency (e.g. USD)" : "العملة (مثال USD)"}<input name="currencyCode" defaultValue="USD" minLength={3} maxLength={3} required /></label>
         <label className="field">{en ? "Optional notes" : "ملاحظات اختيارية"}<textarea name="notes" rows={3} maxLength={1000} /></label>
-        <button className="btn primary" type="submit">نشر الرحلة</button>
+        <button className="btn primary" type="submit">{en ? "Publish trip" : "نشر الرحلة"}</button>
       </form>
       <Link href="/dashboard">{en ? "Back to dashboard" : "العودة إلى لوحة التحكم"}</Link>
     </main>
