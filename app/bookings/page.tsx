@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { confirmBookingHandoverAction, confirmBookingDeliveryAction } from "@/app/marketplace/actions";
+import { confirmBookingHandoverAction, confirmBookingDeliveryAction, cancelUnpaidBookingAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDirection } from "@/lib/locales";
 import { getMessages } from "@/lib/i18n/messages";
@@ -44,6 +44,14 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
           <p>{en ? "Status" : "الحالة"}: <strong>{booking.status}</strong></p>
           {booking.trips?.departure_at ? <p>{en ? "Departure" : "المغادرة"}: {new Date(booking.trips.departure_at).toLocaleString(en ? "en" : "ar")}</p> : null}
           <p className="muted">{en ? "Booking ID" : "رقم الحجز"}: {booking.id}</p>
+
+          {booking.status === "awaiting_payment" ? (
+            <form action={cancelUnpaidBookingAction} className="auth-form compact-form">
+              <input type="hidden" name="bookingId" value={booking.id} />
+              <p className="muted">{en ? "You may cancel before payment is confirmed. Reserved capacity and matching requests will be restored." : "يمكنك الإلغاء قبل تأكيد الدفع. ستُعاد السعة والطلبات المتاحة للمطابقة."}</p>
+              <button className="btn" type="submit">{en ? "Cancel unpaid booking" : "إلغاء الحجز غير المدفوع"}</button>
+            </form>
+          ) : null}
 
           {["confirmed", "ready_for_handover"].includes(booking.status) ? (
             <form action={confirmBookingHandoverAction} className="auth-form compact-form">
