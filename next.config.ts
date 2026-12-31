@@ -2,7 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  reactStrictMode: true
+  reactStrictMode: true,
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '12mb'
+    }
+  }
 };
 
 export default nextConfig;

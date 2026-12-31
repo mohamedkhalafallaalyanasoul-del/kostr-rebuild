@@ -48,15 +48,15 @@ const ar: Messages = {
     "المسافر ينشر رحلته والوزن المتاح. المرسل يبحث عن رحلة مناسبة ويرسل طلبًا. بعد الاتفاق يتم الحجز والمتابعة والتقييم داخل المنصة.",
   statusTitle: "حالة المشروع الحالية",
   statusIntro:
-    "مرحلة الأساس تعمل. الحسابات متاحة للتجربة. الرحلات والشحنات والدفع لم تُبنَ بعد.",
+    "يحتوي فرع التطوير على سوق الرحلات والشحنات والطلبات والعروض والحجوزات والمطابقة الأولية والمحادثات والإشعارات وإثباتات التسليم ومراجعات السلامة. اجتازت migrations واختبارات RLS المحلية فحوص CI؛ ربط مشروع Supabase الفعلي والدفع والنشر ما زالت خطوات خارجية.",
   statusItems: [
-    "التسجيل وتسجيل الدخول متوفران",
-    "لا يوجد نشر رحلات أو طلبات إرسال بعد",
-    "لا يوجد دفع أو محادثات أو تقييمات بعد",
-    "لوحة التحكم أساسية فقط"
+    "التسجيل والدخول والملف الشخصي متاحة عبر Supabase",
+    "نشر الرحلات والشحنات وطلبات المطابقة والعروض والحجوزات والمطابقة الأولية متاحة",
+    "تُختبر migrations وRLS محليًا في CI؛ لم تُطبّق بعد على مشروع Supabase مملوك",
+    "توجد وظائف أولية للتتبع والتقييمات والنزاعات؛ الدفع الحقيقي ومزامنة الناقل الخارجي غير متاحين بعد"
   ],
   statusNext:
-    "الخطوة التالية: الملفات الشخصية، ثم نشر الرحلات وطلبات الإرسال.",
+    "المتبقي قبل الإنتاج: مشروع Supabase فعلي، مزود دفع مناسب، إعداد الاستضافة والمهام المجدولة، ثم اختبارات تشغيلية.",
   languagesTitle: "اللغات",
   defaultLanguage: "اللغة الافتراضية",
   supportedLanguages: "اللغات المعتمدة حاليًا",
@@ -83,7 +83,7 @@ const ar: Messages = {
   dashboardTitle: "لوحة التحكم",
   dashboardWelcome: "مرحبًا",
   dashboardHint:
-    "أنت داخل حسابك. نشر الرحلات وطلبات الإرسال سيأتيان في المرحلة التالية."
+    "حسابك متاح. يمكنك إدارة الرحلات والشحنات والمطابقات والطلبات والعروض والحجوزات والمحادثات والإشعارات. بعض الخدمات الخارجية، ومنها الدفع الحقيقي والتتبع المباشر، تتطلب تكاملات إضافية."
 };
 
 const en: Messages = {
@@ -96,14 +96,14 @@ const en: Messages = {
     "A traveler publishes their trip and available weight. A sender searches for a suitable trip and submits a request. After agreement, booking, tracking, and reviews happen inside the platform.",
   statusTitle: "Current project status",
   statusIntro:
-    "Foundation is active. Accounts work for testing. Trips, shipments, and payments are not built yet.",
+    "The development branch includes trip and shipment publishing, ranked exact-route matching, requests, offers, bookings, private chat, notifications, safety moderation, delivery proofs, reviews, and disputes. Local migration and RLS checks run in CI; a user-owned Supabase project, real payments, and deployment remain external.",
   statusItems: [
-    "Sign up and log in are available",
-    "Trip publishing and shipment requests are not built yet",
-    "Payments, chat, and reviews are not built yet",
-    "Dashboard is basic only"
+    "Sign up, login, and profile management are available",
+    "Trip and shipment publishing, ranked matching, requests, offers, and booking workflows are implemented",
+    "Migrations and RLS are tested locally in CI, but have not been applied to an owner-controlled Supabase project",
+    "Basic chat, tracking milestones, reviews, and disputes exist; real payment processing and external carrier tracking are not integrated"
   ],
-  statusNext: "Next: profiles, then trip publishing and shipment requests.",
+  statusNext: "Before production: connect an owner-controlled Supabase project, select and integrate a payment provider, configure hosting and scheduled jobs, and run operational smoke tests.",
   languagesTitle: "Languages",
   defaultLanguage: "Default language",
   supportedLanguages: "Currently supported languages",
@@ -130,7 +130,7 @@ const en: Messages = {
   dashboardTitle: "Dashboard",
   dashboardWelcome: "Welcome",
   dashboardHint:
-    "You are signed in. Trip publishing and shipment requests come in the next phase."
+    "Your account is available. You can manage trips, shipments, matches, requests, offers, bookings, private conversations, and notifications. Real payment processing and live carrier tracking still require external integrations."
 };
 
 const dictionaries: Record<Locale, Messages> = {

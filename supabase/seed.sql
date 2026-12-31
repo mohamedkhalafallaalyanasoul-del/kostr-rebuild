@@ -1,0 +1,1 @@
+-- Intentionally empty: CI verifies the schema and policies without inserting demo users or marketplace records.
