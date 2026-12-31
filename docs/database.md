@@ -8,7 +8,10 @@ Committed migrations are source-controlled changes, not proof that they have bee
 - `00002_core_marketplace.sql`: sender/traveler roles, trips, shipments, requests, offers, bookings, booking history, RLS, publishing RPCs, and atomic offer acceptance with capacity reservation.
 - `00003_communication.sql`: private booking conversations, member-only messages, notifications, and booking/message notification triggers.
 - `00004_payments_foundation.sql`: provider-neutral payment intents/events, commission ledger, payouts/refunds, and service-role-only payment/refund RPCs.
-- `00005_trust_safety.sql`: private identity verification submissions, prohibited-item catalogue, booking reviews, disputes, private dispute evidence storage, and controlled dispute opening.\n- `00006_agencies_advertising_admin.sql`: agency applications, admin-only moderation functions, paid campaign lifecycle, private campaign analytics events, and admin audit logs.\n- `00007_admin_moderation.sql`: admin-only identity verification review, review moderation, dispute resolution, and scoped access to private review documents/evidence.\n- `00008_booking_lifecycle_tracking.sql`: partial uniqueness for rebookable cancelled/refunded bookings, two-party handover/delivery confirmations, private tracking history, and service-role unpaid-booking expiry.
+- `00005_trust_safety.sql`: private identity verification submissions, prohibited-item catalogue, booking reviews, disputes, private dispute evidence storage, and controlled dispute opening.
+- `00006_agencies_advertising_admin.sql`: agency applications, admin-only moderation functions, paid campaign lifecycle, private campaign analytics events, and admin audit logs.
+- `00007_admin_moderation.sql`: admin-only identity verification review, review moderation, dispute resolution, and scoped access to private review documents/evidence.
+- `00008_booking_lifecycle_tracking.sql`: partial uniqueness for rebookable cancelled/refunded bookings, two-party handover/delivery confirmations, private tracking history, and service-role unpaid-booking expiry.
 - The duplicate `00001_profiles_placeholder.sql` was removed to avoid duplicate migration versions.
 
 ## Implemented behavior
