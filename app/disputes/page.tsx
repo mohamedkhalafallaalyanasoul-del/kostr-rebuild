@@ -34,11 +34,13 @@ export default async function DisputesPage({ searchParams }: { searchParams: Pro
   const messages = getMessages(locale);
   const en = locale === "en";
   const evidenceUrls = new Map<string, string>();
-  for (const dispute of disputes) {
-    for (const evidence of dispute.dispute_evidence ?? []) {
-      const { data } = await supabase.storage.from("dispute-evidence").createSignedUrl(evidence.storage_path, 60);
-      if (data?.signedUrl) evidenceUrls.set(evidence.id, data.signedUrl);
-    }
+  const evidenceItems = disputes.flatMap((dispute) => dispute.dispute_evidence ?? []);
+  const signedEvidence = await Promise.all(evidenceItems.map(async (evidence) => {
+    const { data } = await supabase.storage.from("dispute-evidence").createSignedUrl(evidence.storage_path, 60);
+    return data?.signedUrl ? [evidence.id, data.signedUrl] as const : null;
+  }));
+  for (const signed of signedEvidence) {
+    if (signed) evidenceUrls.set(signed[0], signed[1]);
   }
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
