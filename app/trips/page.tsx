@@ -14,14 +14,17 @@ type Trip = {
   currency_code: string; notes: string | null;
 };
 
-export default async function TripsPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function TripsPage({ searchParams }: { searchParams: Promise<{ error?: string; origin?: string; destination?: string; after?: string }> }) {
+  const { error, origin = "", destination = "", after = "" } = await searchParams;
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
-  const { data: tripRows } = await supabase.from("trips")
+  let tripQuery = supabase.from("trips")
     .select("id,origin_city,origin_country,destination_city,destination_country,departure_at,arrival_at,capacity_kg,booked_kg,price_per_kg,currency_code,notes")
-    .eq("status", "published").gt("departure_at", new Date().toISOString())
-    .order("departure_at", { ascending: true }).limit(100);
+    .eq("status", "published").gt("departure_at", new Date().toISOString());
+  if (origin.trim()) tripQuery = tripQuery.ilike("origin_city", `%${origin.trim().slice(0, 80)}%`);
+  if (destination.trim()) tripQuery = tripQuery.ilike("destination_city", `%${destination.trim().slice(0, 80)}%`);
+  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(after)) tripQuery = tripQuery.gte("departure_at", `${after}T00:00:00Z`);
+  const { data: tripRows } = await tripQuery.order("departure_at", { ascending: true }).limit(100);
   let shipmentRows: { id: string; origin_city: string; destination_city: string; weight_kg: number }[] = [];
   if (user) {
     const { data } = await supabase.from("shipments")
@@ -38,6 +41,12 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
       <p className="mark">MARKETPLACE</p>
       <h1>الرحلات المتاحة</h1>
       <p className="muted">تصفح الرحلات المنشورة التي لم يحن موعد مغادرتها، واطلب مطابقة شحنتك مع رحلة مناسبة.</p>
+      <form method="get" className="auth-form compact-form">
+        <label className="field">مدينة المغادرة<input name="origin" defaultValue={origin} maxLength={80} /></label>
+        <label className="field">مدينة الوصول<input name="destination" defaultValue={destination} maxLength={80} /></label>
+        <label className="field">المغادرة ابتداءً من (UTC)<input name="after" type="date" defaultValue={after} /></label>
+        <button className="btn" type="submit">بحث في الرحلات</button>
+      </form>
       {error ? <p className="form-error">لم يكتمل الطلب. قد تكون الرحلة أو الشحنة لم تعد متاحة، أو سبق إرسال طلب مطابق.</p> : null}
       {trips.length === 0 ? <p className="section">لا توجد رحلات منشورة متاحة حاليًا.</p> : null}
       {trips.map((trip) => (
