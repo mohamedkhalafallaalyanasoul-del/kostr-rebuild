@@ -2,10 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { defaultLocale, getDirection } from "@/lib/locales";
-import { getMessages } from "@/lib/i18n/messages";
+import { getDirection } from "@/lib/locales";
+import { getMessages } from "@/lib/i18n/messages";\nimport { resolveLocale } from "@/lib/i18n/get-locale";
 
-export default async function ShipmentsPage() {
+export default async function ShipmentsPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {\n  const { lang } = await searchParams;
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -13,7 +13,7 @@ export default async function ShipmentsPage() {
     .select("id,origin_country,origin_city,destination_country,destination_city,weight_kg,item_category,item_description,status,created_at")
     .eq("sender_id", user.id).order("created_at", { ascending: false }).limit(100);
   const shipments = data ?? [];
-  const locale = defaultLocale;
+  const locale = resolveLocale(lang);
   const messages = getMessages(locale);
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
