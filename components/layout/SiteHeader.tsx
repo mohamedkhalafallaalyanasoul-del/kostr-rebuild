@@ -23,13 +23,13 @@ export function SiteHeader({ locale, messages, pathname = "/" }: SiteHeaderProps
           {messages.brand}
         </Link>
         <nav className="site-nav" aria-label="Main">
-          <Link href={withLang("/trips", locale)}>الرحلات</Link>
-          <Link href={withLang("/shipments", locale)}>شحناتي</Link>
-          <Link href={withLang("/requests", locale)}>الطلبات</Link>
-          <Link href={withLang("/bookings", locale)}>حجوزاتي</Link>
-          <Link href={withLang("/messages", locale)}>المحادثات</Link>
-          <Link href={withLang("/notifications", locale)}>الإشعارات</Link>
-          <Link href={withLang("/profile", locale)}>ملفي</Link>
+          <Link href={withLang("/trips", locale)}>{locale === "ar" ? "الرحلات" : "Trips"}</Link>
+          <Link href={withLang("/shipments", locale)}>{locale === "ar" ? "شحناتي" : "My shipments"}</Link>
+          <Link href={withLang("/requests", locale)}>{locale === "ar" ? "الطلبات" : "Requests"}</Link>
+          <Link href={withLang("/bookings", locale)}>{locale === "ar" ? "حجوزاتي" : "Bookings"}</Link>
+          <Link href={withLang("/messages", locale)}>{locale === "ar" ? "المحادثات" : "Messages"}</Link>
+          <Link href={withLang("/notifications", locale)}>{locale === "ar" ? "الإشعارات" : "Notifications"}</Link>
+          <Link href={withLang("/profile", locale)}>{locale === "ar" ? "ملفي" : "Profile"}</Link>
           <Link href={withLang("/login", locale)}>{messages.navLogin}</Link>
           <Link href={withLang("/register", locale)}>{messages.navRegister}</Link>
         </nav>
