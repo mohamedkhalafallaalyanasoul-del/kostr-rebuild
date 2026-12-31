@@ -40,10 +40,12 @@ export async function createTripAction(formData: FormData): Promise<void> {
     ![originCountry, originCity, destinationCountry, destinationCity].every((v) => validText(v)) ||
     (originCountry === destinationCountry && originCity === destinationCity) ||
     !validDate(departureAt) ||
+    !validOptionalDate(arrivalAt) ||
     (arrivalAt && parseUtcDateTime(arrivalAt).getTime() < parseUtcDateTime(departureAt).getTime()) ||
     !Number.isFinite(capacityKg) || capacityKg <= 0 || capacityKg > 1000 ||
     !Number.isFinite(pricePerKg) || pricePerKg < 0 ||
-    !/^[A-Z]{3}$/.test(currencyCode)
+    !/^[A-Z]{3}$/.test(currencyCode) ||
+    notes.length > 1000
   ) redirect("/trips/new?error=invalid");
 
   const supabase = await createServerSupabase();
@@ -89,6 +91,7 @@ export async function createShipmentAction(formData: FormData): Promise<void> {
   if (
     ![originCountry, originCity, destinationCountry, destinationCity, itemCategory, itemDescription].every((v) => validText(v, 500)) ||
     (originCountry === destinationCountry && originCity === destinationCity) ||
+    !validOptionalDate(requestedHandoverAt) ||
     !Number.isFinite(weightKg) || weightKg <= 0 || weightKg > 500 ||
     (declaredValue !== null && (!Number.isFinite(declaredValue) || declaredValue < 0)) ||
     !/^[A-Z]{3}$/.test(currencyCode)
