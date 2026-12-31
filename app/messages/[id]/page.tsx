@@ -4,10 +4,12 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { sendMessageAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDirection } from "@/lib/locales";
-import { getMessages } from "@/lib/i18n/messages";\nimport { resolveLocale } from "@/lib/i18n/get-locale";
+import { getMessages } from "@/lib/i18n/messages";
+import { resolveLocale } from "@/lib/i18n/get-locale";
 
 export default async function ConversationPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ lang?: string }> }) {
-  const { id } = await params;\n  const { lang } = await searchParams;
+  const { id } = await params;
+  const { lang } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
