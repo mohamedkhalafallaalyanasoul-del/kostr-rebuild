@@ -15,27 +15,28 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
     .select("full_name,phone,country_code,city,preferred_locale,bio")
     .eq("id", user.id).maybeSingle();
   const locale = resolveLocale(params.lang);
-  const dictionary = getMessages(locale);
+  const en = locale === "en";
+  const messages = getMessages(locale);
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
-      <SiteHeader locale={locale} messages={dictionary} pathname="/profile" />
-      <p className="mark">ACCOUNT</p>
-      <h1>ملفي الشخصي</h1>
-      {params.saved ? <p className="form-success">تم حفظ بيانات الملف الشخصي.</p> : null}
-      {params.error ? <p className="form-error">تعذر حفظ البيانات. راجع الحقول وحاول مجددًا.</p> : null}
+      <SiteHeader locale={locale} messages={messages} pathname="/profile" />
+      <p className="mark">{en ? "ACCOUNT" : "الحساب"}</p>
+      <h1>{en ? "My profile" : "ملفي الشخصي"}</h1>
+      {params.saved ? <p className="form-success">{en ? "Your profile has been saved." : "تم حفظ بيانات الملف الشخصي."}</p> : null}
+      {params.error ? <p className="form-error">{en ? "Could not save your profile. Review the fields and try again." : "تعذر حفظ البيانات. راجع الحقول وحاول مجددًا."}</p> : null}
       <form action={updateProfileAction} className="auth-form">
-        <label className="field">الاسم الكامل<input name="fullName" defaultValue={profile?.full_name ?? user.user_metadata?.full_name ?? ""} minLength={2} maxLength={120} required /></label>
-        <label className="field">رقم الهاتف<input name="phone" type="tel" defaultValue={profile?.phone ?? ""} maxLength={32} /></label>
-        <label className="field">رمز الدولة (ISO، مثال UG)<input name="countryCode" defaultValue={profile?.country_code ?? ""} maxLength={2} /></label>
-        <label className="field">المدينة<input name="city" defaultValue={profile?.city ?? ""} maxLength={120} /></label>
-        <label className="field">لغة الحساب
-          <select name="preferredLocale" defaultValue={profile?.preferred_locale ?? "ar"}>
+        <label className="field">{en ? "Full name" : "الاسم الكامل"}<input name="fullName" defaultValue={profile?.full_name ?? user.user_metadata?.full_name ?? ""} minLength={2} maxLength={120} required /></label>
+        <label className="field">{en ? "Phone number" : "رقم الهاتف"}<input name="phone" type="tel" defaultValue={profile?.phone ?? ""} maxLength={32} /></label>
+        <label className="field">{en ? "Country code (ISO, e.g. UG)" : "رمز الدولة (ISO، مثال UG)"}<input name="countryCode" defaultValue={profile?.country_code ?? ""} maxLength={2} /></label>
+        <label className="field">{en ? "City" : "المدينة"}<input name="city" defaultValue={profile?.city ?? ""} maxLength={120} /></label>
+        <label className="field">{en ? "Account language" : "لغة الحساب"}
+          <select name="preferredLocale" defaultValue={profile?.preferred_locale ?? locale}>
             <option value="ar">العربية</option>
             <option value="en">English</option>
           </select>
         </label>
-        <label className="field">نبذة مختصرة<textarea name="bio" defaultValue={profile?.bio ?? ""} rows={3} maxLength={1000} /></label>
-        <button className="btn primary" type="submit">حفظ الملف الشخصي</button>
+        <label className="field">{en ? "Short bio" : "نبذة مختصرة"}<textarea name="bio" defaultValue={profile?.bio ?? ""} rows={3} maxLength={1000} /></label>
+        <button className="btn primary" type="submit">{en ? "Save profile" : "حفظ الملف الشخصي"}</button>
       </form>
     </main>
   );
