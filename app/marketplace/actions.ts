@@ -193,3 +193,35 @@ export async function acceptOfferAction(formData: FormData): Promise<void> {
   if (error || !data) redirect("/requests?error=accept");
   redirect("/requests?created=booking");
 }
+
+
+export async function sendMessageAction(formData: FormData): Promise<void> {
+  const conversationId = value(formData, "conversationId");
+  const body = value(formData, "body");
+  if (!/^[0-9a-f-]{36}$/i.test(conversationId) || body.length < 1 || body.length > 5000) {
+    redirect("/messages?error=invalid");
+  }
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.from("messages").insert({
+    conversation_id: conversationId,
+    sender_id: user.id,
+    body
+  });
+  if (error) redirect("/messages?error=send");
+  redirect(`/messages/${conversationId}`);
+}
+
+export async function markNotificationReadAction(formData: FormData): Promise<void> {
+  const notificationId = value(formData, "notificationId");
+  if (!/^[0-9a-f-]{36}$/i.test(notificationId)) redirect("/notifications?error=invalid");
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.from("notifications")
+    .update({ read_at: new Date().toISOString() })
+    .eq("id", notificationId);
+  if (error) redirect("/notifications?error=update");
+  redirect("/notifications");
+}
