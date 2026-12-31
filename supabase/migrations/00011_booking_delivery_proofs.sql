@@ -77,7 +77,7 @@ create policy "Booking parties can upload private delivery proof objects"
         and (b.sender_id = (select auth.uid()) or b.traveler_id = (select auth.uid()))
         and (
           (split_part(name, '/', 2) <> ''
-            and b.status in ('confirmed', 'ready_for_handover', 'in_progress', 'delivered'))
+            and b.status in ('confirmed', 'ready_for_handover', 'in_progress', 'delivered', 'completed'))
         )
     )
   );
