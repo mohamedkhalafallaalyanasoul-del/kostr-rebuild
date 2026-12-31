@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { reviewAgencyApplicationAction, reviewAdCampaignAction } from "@/app/marketplace/actions";
+import { reviewAgencyApplicationAction, reviewAdCampaignAction, reviewVerificationAction, moderateReviewAction, resolveDisputeAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDirection } from "@/lib/locales";
 import { getMessages } from "@/lib/i18n/messages";
@@ -14,7 +14,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const { data: adminRole } = await supabase.from("user_roles")
     .select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
   if (!adminRole) redirect("/dashboard");
-  const [agencyResult, campaignResult, auditResult] = await Promise.all([
+  const [agencyResult, campaignResult, auditResult, verificationResult, reviewResult, disputeResult] = await Promise.all([
     supabase.from("agencies").select("id,legal_name,display_name,registration_country,contact_email,created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(100),
     supabase.from("advertising_campaigns").select("id,title,description,budget,currency_code,starts_at,ends_at,agency_id").eq("status", "pending_review").order("created_at", { ascending: true }).limit(100),
     supabase.from("admin_audit_logs").select("id,action,entity_type,entity_id,details,created_at").order("created_at", { ascending: false }).limit(100)
