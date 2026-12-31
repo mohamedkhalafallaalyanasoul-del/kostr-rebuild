@@ -30,6 +30,8 @@ export function SiteHeader({ locale, messages, pathname = "/" }: SiteHeaderProps
           <Link href={withLang("/messages", locale)}>{locale === "ar" ? "المحادثات" : "Messages"}</Link>
           <Link href={withLang("/notifications", locale)}>{locale === "ar" ? "الإشعارات" : "Notifications"}</Link>
           <Link href={withLang("/profile", locale)}>{locale === "ar" ? "ملفي" : "Profile"}</Link>
+          <Link href={withLang("/verification", locale)}>{locale === "ar" ? "التحقق" : "Verification"}</Link>
+          <Link href={withLang("/disputes", locale)}>{locale === "ar" ? "النزاعات" : "Disputes"}</Link>
           <Link href={withLang("/login", locale)}>{messages.navLogin}</Link>
           <Link href={withLang("/register", locale)}>{messages.navRegister}</Link>
         </nav>
