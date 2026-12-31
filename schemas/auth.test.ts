@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loginSchema, registerSchema } from "@/schemas/auth";
+import { loginSchema, registerSchema } from "./auth";
 
 describe("loginSchema", () => {
   it("accepts a valid email and password", () => {
