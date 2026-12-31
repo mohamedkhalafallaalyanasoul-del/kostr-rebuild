@@ -11,9 +11,17 @@ function validText(input: string, max = 120): boolean {
   return input.length > 0 && input.length <= max;
 }
 
+function parseUtcDateTime(input: string): Date {
+  return new Date(input.endsWith("Z") ? input : `${input}:00Z`);
+}
+
 function validDate(input: string): boolean {
-  const date = new Date(input);
+  const date = parseUtcDateTime(input);
   return Number.isFinite(date.getTime()) && date.getTime() > Date.now();
+}
+
+function validOptionalDate(input: string): boolean {
+  return !input || Number.isFinite(parseUtcDateTime(input).getTime());
 }
 
 export async function createTripAction(formData: FormData): Promise<void> {
