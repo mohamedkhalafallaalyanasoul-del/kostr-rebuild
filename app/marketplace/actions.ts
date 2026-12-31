@@ -32,7 +32,7 @@ export async function createTripAction(formData: FormData): Promise<void> {
     ![originCountry, originCity, destinationCountry, destinationCity].every((v) => validText(v)) ||
     (originCountry === destinationCountry && originCity === destinationCity) ||
     !validDate(departureAt) ||
-    (arrivalAt && new Date(arrivalAt).getTime() < new Date(departureAt).getTime()) ||
+    (arrivalAt && parseUtcDateTime(arrivalAt).getTime() < parseUtcDateTime(departureAt).getTime()) ||
     !Number.isFinite(capacityKg) || capacityKg <= 0 || capacityKg > 1000 ||
     !Number.isFinite(pricePerKg) || pricePerKg < 0 ||
     !/^[A-Z]{3}$/.test(currencyCode)
@@ -51,8 +51,8 @@ export async function createTripAction(formData: FormData): Promise<void> {
     origin_city: originCity,
     destination_country: destinationCountry,
     destination_city: destinationCity,
-    departure_at: new Date(departureAt).toISOString(),
-    arrival_at: arrivalAt ? new Date(arrivalAt).toISOString() : null,
+    departure_at: parseUtcDateTime(departureAt).toISOString(),
+    arrival_at: arrivalAt ? parseUtcDateTime(arrivalAt).toISOString() : null,
     capacity_kg: capacityKg,
     price_per_kg: pricePerKg,
     currency_code: currencyCode,
@@ -99,7 +99,7 @@ export async function createShipmentAction(formData: FormData): Promise<void> {
     origin_city: originCity,
     destination_country: destinationCountry,
     destination_city: destinationCity,
-    requested_handover_at: requestedHandoverAt ? new Date(requestedHandoverAt).toISOString() : null,
+    requested_handover_at: requestedHandoverAt ? parseUtcDateTime(requestedHandoverAt).toISOString() : null,
     weight_kg: weightKg,
     item_category: itemCategory,
     item_description: itemDescription,
