@@ -403,3 +403,34 @@ h1 {
   font-weight: 700;
   margin-bottom: 0.4rem;
 }
+
+
+.tracking-history {
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e4dcd0;
+}
+
+.tracking-history h3,
+.market-card h3 {
+  font-size: 1rem;
+  margin: 0.8rem 0;
+}
+
+.tracking-event {
+  display: grid;
+  grid-template-columns: minmax(0, auto) 1fr;
+  gap: 0.25rem 0.75rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid #eee7dd;
+}
+
+.tracking-event p,
+.tracking-event small {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.tracking-event small {
+  color: #6b5e4e;
+}
