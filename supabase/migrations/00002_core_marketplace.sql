@@ -383,11 +383,26 @@ declare
   v_request public.shipment_requests%rowtype;
   v_trip public.trips%rowtype;
   v_shipment public.shipments%rowtype;
+  v_shipment_id uuid;
   v_booking_id uuid;
 begin
   if auth.uid() is null then
     raise exception 'Authentication required' using errcode = '42501';
   end if;
+
+  -- Serialize acceptance attempts for one shipment before taking row locks.
+  select r.shipment_id into v_shipment_id
+  from public.offers o
+  join public.shipment_requests r on r.id = o.request_id
+  where o.id = p_offer_id;
+
+  if not found then
+    raise exception 'Offer is not available' using errcode = '22023';
+  end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(v_shipment_id::text, 0)
+  );
 
   select * into v_offer
   from public.offers
