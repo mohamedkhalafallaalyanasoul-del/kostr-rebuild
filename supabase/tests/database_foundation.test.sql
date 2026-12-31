@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(30);
+select extensions.plan(37);
 
 select extensions.has_table('public', 'profiles', 'profiles table exists');
 select extensions.has_table('public', 'user_roles', 'user roles table exists');
@@ -26,10 +26,14 @@ select extensions.has_table('public', 'prohibited_item_categories', 'prohibited 
 select extensions.has_table('public', 'reviews', 'reviews table exists');
 select extensions.has_table('public', 'disputes', 'disputes table exists');
 select extensions.has_table('public', 'dispute_evidence', 'dispute evidence table exists');
+select extensions.has_table('public', 'agencies', 'agencies table exists');
+select extensions.has_table('public', 'advertising_campaigns', 'advertising campaigns table exists');
+select extensions.has_table('public', 'ad_campaign_events', 'advertising analytics events table exists');
+select extensions.has_table('public', 'admin_audit_logs', 'admin audit log table exists');
 
 select extensions.ok(
   (
-    select count(*) = 22
+    select count(*) = 26
     from pg_catalog.pg_class c
     join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public'
@@ -40,7 +44,7 @@ select extensions.ok(
         'booking_status_history', 'conversations',
         'messages', 'notifications', 'platform_settings', 'payment_intents',
         'payment_events', 'platform_commissions', 'payouts', 'payment_refunds',
-        'user_verifications', 'prohibited_item_categories', 'reviews', 'disputes', 'dispute_evidence'
+        'user_verifications', 'prohibited_item_categories', 'reviews', 'disputes', 'dispute_evidence',\n        'agencies', 'advertising_campaigns', 'ad_campaign_events', 'admin_audit_logs'
       ])
       and c.relrowsecurity
   ),
