@@ -1,7 +1,7 @@
 import { createBrowserClient } from "@supabase/ssr";
-import { getSupabaseEnv } from "@/lib/supabase/env";
+import { requireSupabaseEnv } from "@/lib/supabase/env";
 
 export function createBrowserSupabase() {
-  const { url, anonKey } = getSupabaseEnv();
+  const { url, anonKey } = requireSupabaseEnv();
   return createBrowserClient(url, anonKey);
 }
