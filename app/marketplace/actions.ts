@@ -13,7 +13,8 @@ function validText(input: string, max = 120): boolean {
 }
 
 function parseUtcDateTime(input: string): Date {
-  return new Date(input.endsWith("Z") ? input : `${input}:00Z`);
+  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(input)) return new Date(Number.NaN);
+  return new Date(`${input}:00Z`);
 }
 
 function validDate(input: string): boolean {
