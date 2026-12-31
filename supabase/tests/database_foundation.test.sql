@@ -41,7 +41,7 @@ select extensions.ok(
       and c.relname = any(array[
         'profiles', 'user_roles', 'trips', 'shipments',
         'shipment_requests', 'offers', 'bookings',
-        'booking_status_history', 'conversations',
+        'booking_status_history', 'conversations', 'conversation_members',
         'messages', 'notifications', 'platform_settings', 'payment_intents',
         'payment_events', 'platform_commissions', 'payouts', 'payment_refunds',
         'user_verifications', 'prohibited_item_categories', 'reviews', 'disputes', 'dispute_evidence',
