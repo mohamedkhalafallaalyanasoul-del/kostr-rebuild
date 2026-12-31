@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { createOfferAction, acceptOfferAction } from "@/app/marketplace/actions";
+import { createOfferAction, acceptOfferAction, withdrawOfferAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDirection } from "@/lib/locales";
 import { getMessages } from "@/lib/i18n/messages";
 import { resolveLocale } from "@/lib/i18n/get-locale";
 
-type Offer = { id: string; amount: number; currency_code: string; status: string; message: string | null };
+type Offer = { id: string; traveler_id: string; amount: number; currency_code: string; status: string; message: string | null };
 type RequestRow = {
   id: string; status: string; message: string | null; created_at: string;
   shipments: { origin_city: string; destination_city: string; weight_kg: number; item_category: string } | null;
@@ -21,7 +21,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const { data } = await supabase.from("shipment_requests")
-    .select("id,status,message,created_at,shipments(origin_city,destination_city,weight_kg,item_category),trips(traveler_id,origin_city,destination_city,price_per_kg,currency_code),offers(id,amount,currency_code,status,message)")
+    .select("id,status,message,created_at,shipments(origin_city,destination_city,weight_kg,item_category),trips(traveler_id,origin_city,destination_city,price_per_kg,currency_code),offers(id,traveler_id,amount,currency_code,status,message)")
     .order("created_at", { ascending: false }).limit(100);
   const rows = (data ?? []) as unknown as RequestRow[];
   const locale = resolveLocale(params.lang);
@@ -47,7 +47,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
             <p>{en ? "Trip:" : "الرحلة:"} {trip?.origin_city ?? "—"} ← {trip?.destination_city ?? "—"}</p>
             <p>{en ? "Request status:" : "حالة الطلب:"} {request.status}</p>
             {request.message ? <p>{en ? "Sender message:" : "رسالة المرسل:"} {request.message}</p> : null}
-            {isTraveler && request.status === "pending" && !offers.some((offer) => offer.status === "pending") ? (
+            {isTraveler && request.status === "pending" && !offers.some((offer) => offer.traveler_id === user.id && offer.status === "pending") ? (
               <form action={createOfferAction} className="auth-form compact-form">
                 <input type="hidden" name="requestId" value={request.id} />
                 <label className="field">{en ? "Offer amount (" : "قيمة العرض ("}{trip?.currency_code ?? ""})<input name="amount" type="number" min="0" step="0.01" required /></label>
@@ -63,6 +63,12 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                   <form action={acceptOfferAction}>
                     <input type="hidden" name="offerId" value={offer.id} />
                     <button className="btn primary" type="submit">{en ? "Accept offer and create booking awaiting payment" : "قبول العرض وإنشاء حجز بانتظار الدفع"}</button>
+                  </form>
+                ) : null}
+                {isTraveler && offer.traveler_id === user.id && request.status === "pending" && offer.status === "pending" ? (
+                  <form action={withdrawOfferAction}>
+                    <input type="hidden" name="offerId" value={offer.id} />
+                    <button className="btn" type="submit">{en ? "Withdraw my offer" : "سحب عرضي"}</button>
                   </form>
                 ) : null}
               </div>
