@@ -1,87 +1,68 @@
 # Database implementation status
 
-The repository contains versioned Supabase migrations. A committed migration is not proof that it has been applied to a Supabase project; deployment state must be checked separately.
+Committed migrations are source-controlled changes, not proof that they have been applied to a Supabase project. Deployment state must be verified separately.
 
-## Implemented migrations in this branch
+## Migrations in this branch
 
-- `00001_profiles.sql` — profile table, own-row RLS, restricted client-updatable profile columns, and auth-user profile creation trigger.
-- `00002_core_marketplace.sql` — sender/traveler self-selected roles, trips, shipments, shipment requests, offers, bookings, booking history, RLS policies, publish RPCs, and atomic offer acceptance/capacity reservation.
-- The duplicate `00001_profiles_placeholder.sql` was removed because two files with the same migration version can break migration ordering.
+- `00001_profiles.sql`: profiles, own-row RLS, restricted client-updatable columns, and auth-user profile creation trigger.
+- `00002_core_marketplace.sql`: sender/traveler roles, trips, shipments, requests, offers, bookings, booking history, RLS, publishing RPCs, and atomic offer acceptance with capacity reservation.
+- `00003_communication.sql`: private booking conversations, conversation members, member-only messages, private notifications, booking-created notification trigger, and conversation backfill.
+- The duplicate `00001_profiles_placeholder.sql` was removed to avoid duplicate migration versions.
 
-## Important behavior and current limitations
+## Implemented behavior
 
-- Users can self-select only `sender` and `traveler`; `admin` and `agency` cannot be self-assigned.
-- A trip or shipment is created as a draft and published through a database function that checks ownership.
-- A sender can request a published trip for an open shipment. The trip owner can submit an offer.
-- Accepting an offer runs in one database transaction, locks the relevant rows, checks remaining capacity, creates an `awaiting_payment` booking, reserves trip capacity, and rejects competing requests/offers for the shipment.
+- Users can self-select only sender/traveler roles; admin/agency cannot be self-assigned.
+- Trips and shipments are created and published through authenticated server actions and ownership-checking database functions.
+- Senders can submit shipment requests against published trips; trip owners can submit offers.
+- Accepting an offer locks the shipment and trip, checks capacity, creates an `awaiting_payment` booking, reserves capacity atomically, and rejects competing requests/offers for the shipment.
+- A conversation is created for each booking and restricted to its two parties. Messages and notifications have user-scoped RLS.
+- Basic trip route/date filters and request, offer, booking, conversation, notification, and profile screens exist.
+
+## Important limitations
+
 - No payment provider is integrated. `awaiting_payment` is not proof of payment, escrow, insurance, or a confirmed paid booking.
-- Payment timeout, unpaid-booking expiry/capacity release, booking cancellation, later tracking transitions, and dispute workflows are not implemented yet.
-- Search and matching UI/API routes are not implemented by these migrations alone.
-- Item-category and prohibited-goods review still needs a controlled catalogue and operational moderation; free-text descriptions alone are not a safety control.
+- Payment timeout, unpaid-booking expiry/capacity release, booking cancellation, later tracking transitions, and dispute workflows are not implemented.
+- Advanced matching/ranking, tracking events, delivery proofs, message attachments, and operational moderation are not implemented.
+- Item-category and prohibited-goods review still needs a controlled catalogue and human moderation; free-text descriptions alone are not a safety control.
+- Notifications currently cover booking creation; complete event coverage and delivery channels are not implemented.
 
 ## Remaining schema domains
 
-### Identity & users
-- `user_verifications`
-- `user_preferences`
+### Identity and trust
+- `user_verifications`, private document storage, verification review/audit records.
 
-### Locations
-- `countries`
-- `cities`
-- `currencies`
+### Locations and marketplace extensions
+- `countries`, `cities`, `currencies`, `trip_capacity_logs`, `shipment_items`, `shipment_images`, `recipients`.
 
-### Marketplace extensions
-- `trip_capacity_logs`
-- `shipment_items`
-- `shipment_images`
-- `recipients`
+### Communication and tracking
+- `message_attachments`, `tracking_events`, `handover_confirmations`, `delivery_confirmations`.
 
-### Communication
-- `conversations`
-- `conversation_members`
-- `messages`
-- `message_attachments`
+### Payments
+- `payments`, `payment_events`, `payment_refunds`, `payouts`, `platform_commissions`.
 
-### Payments (later phase)
-- `payments`
-- `payment_events`
-- `payment_refunds`
-- `payouts`
-- `platform_commissions`
+### Trust and safety
+- `reviews`, `disputes`, `dispute_evidence`, `prohibited_item_categories`.
 
-### Trust & safety
-- `reviews`
-- `disputes`
-- `dispute_evidence`
-- `handover_confirmations`
-- `delivery_confirmations`
-- `prohibited_item_categories`
+### Agencies and advertising
+- `agencies`, `advertisements`, `advertising_campaigns`, `ad_impressions`, `ad_clicks`.
 
-### Agencies & ads
-- `agencies`
-- `advertisements`
-- `advertising_campaigns`
-- `ad_impressions` / `ad_clicks`
-
-### Platform
-- `notifications`
-- `platform_settings`
-- `admin_audit_logs`
+### Platform administration
+- `platform_settings`, `admin_audit_logs`, moderation queues and analytics.
 
 ## Non-negotiable database rules
 
 1. Enable RLS on every table exposed through the Supabase API.
 2. Test policies with multiple authenticated identities and the anon role.
-3. Reserve trip capacity atomically in a database transaction; never rely on a client-side availability check.
+3. Reserve trip capacity atomically in a database transaction; never rely on client-side availability checks.
 4. Keep identity and verification decisions server-controlled.
 5. Store private identity documents only in private storage buckets with narrow access policies.
 6. Do not represent a payment as escrow or insured unless the selected provider and applicable legal arrangements actually support that claim.
 
 ## Verification still required
 
-- Apply migrations to a disposable Supabase project and verify a clean migration run.
+- Apply all migrations to a disposable Supabase project and verify a clean migration run.
 - Test signup-trigger behavior and profile permissions as authenticated and anonymous users.
-- Test role assignment, RLS isolation, request/offer visibility, and concurrent booking attempts with separate users.
-- Verify the database functions and constraints against the target Supabase/PostgreSQL version.
+- Test role assignment, RLS isolation, request/offer visibility, messaging privacy, and concurrent booking attempts with separate users.
+- Verify SQL functions and constraints against the target Supabase/PostgreSQL version.
 - Confirm the migration history of any existing Supabase project before applying or reconciling migrations.
-- The repository does not currently prove that any migration has been applied to a live Supabase project.
+- No migration is proven to be deployed to a live Supabase project by this repository alone.
