@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDirection } from "@/lib/locales";
 import { getMessages } from "@/lib/i18n/messages";
 import { resolveLocale } from "@/lib/i18n/get-locale";
@@ -21,8 +21,7 @@ export default async function RegisterPage({ searchParams }: PageProps) {
 
   return (
     <main className="home" dir={dir} lang={locale}>
-      <LanguageSwitcher current={locale} />
-      <p className="mark">{messages.brand}</p>
+      <SiteHeader locale={locale} messages={messages} />
       <h1>{messages.registerTitle}</h1>
       <p>{messages.authNotReady}</p>
       <p>
