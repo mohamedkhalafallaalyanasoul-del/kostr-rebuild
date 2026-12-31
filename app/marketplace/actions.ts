@@ -370,3 +370,109 @@ export async function createReviewAction(formData: FormData): Promise<void> {
   if (error) redirect("/reviews?error=submit");
   redirect("/reviews?submitted=1");
 }
+
+
+export async function createAgencyApplicationAction(formData: FormData): Promise<void> {
+  const legalName = value(formData, "legalName");
+  const displayName = value(formData, "displayName");
+  const registrationCountry = value(formData, "registrationCountry");
+  const registrationNumber = value(formData, "registrationNumber");
+  const contactEmail = value(formData, "contactEmail").toLowerCase();
+  const contactPhone = value(formData, "contactPhone");
+  const websiteUrl = value(formData, "websiteUrl");
+  if (
+    legalName.length < 2 || legalName.length > 180 ||
+    displayName.length < 2 || displayName.length > 120 ||
+    registrationCountry.length < 2 || registrationCountry.length > 120 ||
+    registrationNumber.length > 120 ||
+    !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail) ||
+    contactPhone.length > 32 ||
+    (websiteUrl && (!/^https:\\/\\//i.test(websiteUrl) || websiteUrl.length > 500))
+  ) redirect("/agency?error=invalid");
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.from("agencies").insert({
+    owner_id: user.id, legal_name: legalName, display_name: displayName,
+    registration_country: registrationCountry, registration_number: registrationNumber || null,
+    contact_email: contactEmail, contact_phone: contactPhone || null, website_url: websiteUrl || null
+  });
+  if (error) redirect("/agency?error=submit");
+  redirect("/agency?submitted=1");
+}
+
+export async function createAdCampaignAction(formData: FormData): Promise<void> {
+  const agencyId = value(formData, "agencyId");
+  const title = value(formData, "title");
+  const description = value(formData, "description");
+  const destinationUrl = value(formData, "destinationUrl");
+  const budget = Number(value(formData, "budget"));
+  const currencyCode = value(formData, "currencyCode").toUpperCase();
+  const startsAt = value(formData, "startsAt");
+  const endsAt = value(formData, "endsAt");
+  const start = parseUtcDateTime(startsAt);
+  const end = parseUtcDateTime(endsAt);
+  if (
+    !/^[0-9a-f-]{36}$/i.test(agencyId) || title.length < 3 || title.length > 120 ||
+    description.length < 10 || description.length > 1000 ||
+    !/^https:\\/\\//i.test(destinationUrl) || destinationUrl.length > 1000 ||
+    !Number.isFinite(budget) || budget <= 0 || budget > 100000000 ||
+    !/^[A-Z]{3}$/.test(currencyCode) ||
+    !Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) ||
+    start.getTime() <= Date.now() || end.getTime() <= start.getTime()
+  ) redirect("/agency/ads?error=invalid");
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.from("advertising_campaigns").insert({
+    agency_id: agencyId, title, description, destination_url: destinationUrl,
+    budget, currency_code: currencyCode, starts_at: start.toISOString(), ends_at: end.toISOString()
+  });
+  if (error) redirect("/agency/ads?error=create");
+  redirect("/agency/ads?created=1");
+}
+
+export async function submitAdCampaignAction(formData: FormData): Promise<void> {
+  const campaignId = value(formData, "campaignId");
+  if (!/^[0-9a-f-]{36}$/i.test(campaignId)) redirect("/agency/ads?error=invalid");
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.rpc("submit_ad_campaign", { p_campaign_id: campaignId });
+  if (error) redirect("/agency/ads?error=submit");
+  redirect("/agency/ads?submitted=1");
+}
+
+export async function reviewAgencyApplicationAction(formData: FormData): Promise<void> {
+  const agencyId = value(formData, "agencyId");
+  const decision = value(formData, "decision");
+  const note = value(formData, "note");
+  if (!/^[0-9a-f-]{36}$/i.test(agencyId) || !["approve", "reject"].includes(decision) || note.length > 1000) {
+    redirect("/admin?error=invalid");
+  }
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.rpc("review_agency_application", {
+    p_agency_id: agencyId, p_approve: decision === "approve", p_note: note
+  });
+  if (error) redirect("/admin?error=agency");
+  redirect("/admin?updated=agency");
+}
+
+export async function reviewAdCampaignAction(formData: FormData): Promise<void> {
+  const campaignId = value(formData, "campaignId");
+  const decision = value(formData, "decision");
+  const note = value(formData, "note");
+  if (!/^[0-9a-f-]{36}$/i.test(campaignId) || !["approve", "reject"].includes(decision) || note.length > 1000) {
+    redirect("/admin?error=invalid");
+  }
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.rpc("review_ad_campaign", {
+    p_campaign_id: campaignId, p_approve: decision === "approve", p_note: note
+  });
+  if (error) redirect("/admin?error=campaign");
+  redirect("/admin?updated=campaign");
+}
