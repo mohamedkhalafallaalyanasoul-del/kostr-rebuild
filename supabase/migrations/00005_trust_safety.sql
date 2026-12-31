@@ -197,6 +197,13 @@ create policy "Users can upload their own dispute evidence"
   with check (
     bucket_id = 'dispute-evidence'
     and (storage.foldername(name))[1] = (select auth.uid())::text
+    and exists (
+      select 1
+      from public.disputes d
+      join public.bookings b on b.id = d.booking_id
+      where d.id::text = (storage.foldername(name))[2]
+        and (b.sender_id = (select auth.uid()) or b.traveler_id = (select auth.uid()))
+    )
   );
 create policy "Dispute parties can read dispute evidence objects"
   on storage.objects for select to authenticated
