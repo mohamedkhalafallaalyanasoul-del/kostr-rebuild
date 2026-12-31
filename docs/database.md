@@ -12,7 +12,8 @@ Committed migrations are source-controlled changes, not proof that they have bee
 - `00006_agencies_advertising_admin.sql`: agency applications, admin-only moderation functions, paid campaign lifecycle, private campaign analytics events, and admin audit logs.
 - `00007_admin_moderation.sql`: admin-only identity verification review, review moderation, dispute resolution, and scoped access to private review documents/evidence.
 - `00008_booking_lifecycle_tracking.sql`: partial uniqueness for rebookable cancelled/refunded bookings, two-party handover/delivery confirmations, private tracking history, and service-role unpaid-booking expiry.
-- `00009_unpaid_booking_cancellation.sql`: sender/traveler cancellation of unpaid bookings with capacity release and matching-request restoration.\n- `00010_shipment_moderation.sql`: admin review gate for shipment publication and sender-controlled resubmission after changes.
+- `00009_unpaid_booking_cancellation.sql`: sender/traveler cancellation of unpaid bookings with capacity release and matching-request restoration.
+- `00010_shipment_moderation.sql`: admin review gate for shipment publication and sender-controlled resubmission after changes.
 - The duplicate `00001_profiles_placeholder.sql` was removed to avoid duplicate migration versions.
 
 ## Implemented behavior
@@ -23,7 +24,8 @@ Committed migrations are source-controlled changes, not proof that they have bee
 - Accepting an offer locks the shipment and trip, checks capacity, creates an `awaiting_payment` booking, reserves capacity atomically, and rejects competing requests/offers for the shipment.
 - A conversation is created for each booking and restricted to its two parties. Messages and notifications have user-scoped RLS.
 - Basic trip route/date filters and request, offer, booking, conversation, notification, profile, agency, campaign-management, and admin queues for agency, campaign, identity, review, and dispute moderation exist.
-- Agency campaigns require approval and trusted server-side payment confirmation; only paid, approved, in-window campaigns are publicly readable.\n- New shipments are hidden from travelers until an administrator approves the safety review; rejected/needs-changes submissions return to the sender's draft queue.
+- Agency campaigns require approval and trusted server-side payment confirmation; only paid, approved, in-window campaigns are publicly readable.
+- New shipments are hidden from travelers until an administrator approves the safety review; rejected/needs-changes submissions return to the sender's draft queue.
 
 ## Important limitations
 
