@@ -156,6 +156,84 @@ h1 {
   margin: 0;
 }
 
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 1.25rem 0 1.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+}
+
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="password"] {
+  font: inherit;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #d4c9b8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #1c1915;
+}
+
+.field input:focus {
+  outline: 2px solid #c4b7a4;
+  outline-offset: 1px;
+}
+
+.field.checkbox {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.field.checkbox input {
+  margin-top: 0.3rem;
+}
+
+.btn {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid #c4b7a4;
+  background: #efe9df;
+  color: #1c1915;
+  border-radius: 0.5rem;
+  padding: 0.65rem 1rem;
+}
+
+.btn.primary {
+  background: #1c1915;
+  border-color: #1c1915;
+  color: #f6f3ec;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.form-error {
+  color: #8b1e1e;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.form-success {
+  color: #1e5c3a;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.auth-switch {
+  font-size: 0.95rem;
+  color: #6b5e4e;
+}
+
 @media (max-width: 520px) {
   .site-header-inner {
     flex-direction: column;
