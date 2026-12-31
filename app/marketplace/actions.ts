@@ -287,7 +287,6 @@ export async function submitVerificationAction(formData: FormData): Promise<void
     document_path: path
   });
   if (error) {
-    await supabase.storage.from("identity-documents").remove([path]);
     redirect("/verification?error=submit");
   }
   redirect("/verification?submitted=1");
@@ -341,7 +340,6 @@ export async function uploadDisputeEvidenceAction(formData: FormData): Promise<v
     note
   });
   if (error) {
-    await supabase.storage.from("dispute-evidence").remove([path]);
     redirect("/disputes?error=evidence");
   }
   redirect("/disputes?evidence=added");
