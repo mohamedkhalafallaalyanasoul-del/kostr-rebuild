@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(46);
+select extensions.plan(53);
 
 select extensions.has_table('public', 'profiles', 'profiles table exists');
 select extensions.has_table('public', 'user_roles', 'user roles table exists');
@@ -30,10 +30,12 @@ select extensions.has_table('public', 'agencies', 'agencies table exists');
 select extensions.has_table('public', 'advertising_campaigns', 'advertising campaigns table exists');
 select extensions.has_table('public', 'ad_campaign_events', 'advertising analytics events table exists');
 select extensions.has_table('public', 'admin_audit_logs', 'admin audit log table exists');
+select extensions.has_table('public', 'booking_milestones', 'booking milestones table exists');
+select extensions.has_table('public', 'tracking_events', 'tracking events table exists');
 
 select extensions.ok(
   (
-    select count(*) = 27
+    select count(*) = 29
     from pg_catalog.pg_class c
     join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public'
@@ -45,7 +47,7 @@ select extensions.ok(
         'messages', 'notifications', 'platform_settings', 'payment_intents',
         'payment_events', 'platform_commissions', 'payouts', 'payment_refunds',
         'user_verifications', 'prohibited_item_categories', 'reviews', 'disputes', 'dispute_evidence',
-        'agencies', 'advertising_campaigns', 'ad_campaign_events', 'admin_audit_logs'
+        'agencies', 'advertising_campaigns', 'ad_campaign_events', 'admin_audit_logs',\n        'booking_milestones', 'tracking_events'
       ])
       and c.relrowsecurity
   ),
@@ -131,6 +133,26 @@ select extensions.ok(
 select extensions.ok(
   not pg_catalog.has_function_privilege('anon', 'public.resolve_booking_dispute(uuid,public.dispute_status,text)', 'EXECUTE'),
   'anonymous users cannot resolve disputes'
+);
+select extensions.ok(
+  pg_catalog.has_function_privilege('authenticated', 'public.confirm_booking_handover(uuid,text,text,text)', 'EXECUTE'),
+  'booking parties can confirm handover through a controlled function'
+);
+select extensions.ok(
+  pg_catalog.has_function_privilege('authenticated', 'public.confirm_booking_delivery(uuid,text,text,text)', 'EXECUTE'),
+  'booking parties can confirm delivery through a controlled function'
+);
+select extensions.ok(
+  not pg_catalog.has_function_privilege('authenticated', 'public.expire_unpaid_bookings(integer)', 'EXECUTE'),
+  'users cannot trigger unpaid booking expiry'
+);
+select extensions.ok(
+  pg_catalog.has_function_privilege('service_role', 'public.expire_unpaid_bookings(integer)', 'EXECUTE'),
+  'only trusted server processes can expire unpaid bookings'
+);
+select extensions.ok(
+  not pg_catalog.has_table_privilege('authenticated', 'public.tracking_events', 'INSERT'),
+  'tracking events cannot be forged with direct table inserts'
 );
 
 select * from extensions.finish();
