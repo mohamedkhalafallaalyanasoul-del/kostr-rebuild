@@ -1,4 +1,6 @@
-import Link from "next/link";\nimport { randomUUID } from "node:crypto";\nimport { createAdminSupabase } from "@/lib/supabase/admin";
+import Link from "next/link";
+import { randomUUID } from "node:crypto";
+import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createShipmentRequestAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
