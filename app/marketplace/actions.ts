@@ -1,0 +1,114 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { createServerSupabase } from "@/lib/supabase/server";
+
+function value(formData: FormData, key: string): string {
+  return String(formData.get(key) ?? "").trim();
+}
+
+function validText(input: string, max = 120): boolean {
+  return input.length > 0 && input.length <= max;
+}
+
+function validDate(input: string): boolean {
+  const date = new Date(input);
+  return Number.isFinite(date.getTime()) && date.getTime() > Date.now();
+}
+
+export async function createTripAction(formData: FormData): Promise<void> {
+  const originCountry = value(formData, "originCountry");
+  const originCity = value(formData, "originCity");
+  const destinationCountry = value(formData, "destinationCountry");
+  const destinationCity = value(formData, "destinationCity");
+  const departureAt = value(formData, "departureAt");
+  const arrivalAt = value(formData, "arrivalAt");
+  const capacityKg = Number(value(formData, "capacityKg"));
+  const pricePerKg = Number(value(formData, "pricePerKg"));
+  const currencyCode = value(formData, "currencyCode").toUpperCase();
+  const notes = value(formData, "notes");
+
+  if (
+    ![originCountry, originCity, destinationCountry, destinationCity].every((v) => validText(v)) ||
+    (originCountry === destinationCountry && originCity === destinationCity) ||
+    !validDate(departureAt) ||
+    (arrivalAt && new Date(arrivalAt).getTime() < new Date(departureAt).getTime()) ||
+    !Number.isFinite(capacityKg) || capacityKg <= 0 || capacityKg > 1000 ||
+    !Number.isFinite(pricePerKg) || pricePerKg < 0 ||
+    !/^[A-Z]{3}$/.test(currencyCode)
+  ) redirect("/trips/new?error=invalid");
+
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { error: roleError } = await supabase.rpc("set_my_marketplace_role", { p_role: "traveler" });
+  if (roleError) redirect("/trips/new?error=role");
+
+  const { data, error } = await supabase.from("trips").insert({
+    traveler_id: user.id,
+    origin_country: originCountry,
+    origin_city: originCity,
+    destination_country: destinationCountry,
+    destination_city: destinationCity,
+    departure_at: new Date(departureAt).toISOString(),
+    arrival_at: arrivalAt ? new Date(arrivalAt).toISOString() : null,
+    capacity_kg: capacityKg,
+    price_per_kg: pricePerKg,
+    currency_code: currencyCode,
+    notes: notes || null
+  }).select("id").single();
+
+  if (error || !data) redirect("/trips/new?error=create");
+  const { error: publishError } = await supabase.rpc("publish_trip", { p_trip_id: data.id });
+  if (publishError) redirect("/trips/new?error=publish");
+  redirect("/dashboard?created=trip");
+}
+
+export async function createShipmentAction(formData: FormData): Promise<void> {
+  const originCountry = value(formData, "originCountry");
+  const originCity = value(formData, "originCity");
+  const destinationCountry = value(formData, "destinationCountry");
+  const destinationCity = value(formData, "destinationCity");
+  const requestedHandoverAt = value(formData, "requestedHandoverAt");
+  const weightKg = Number(value(formData, "weightKg"));
+  const itemCategory = value(formData, "itemCategory");
+  const itemDescription = value(formData, "itemDescription");
+  const declaredValueInput = value(formData, "declaredValue");
+  const declaredValue = declaredValueInput ? Number(declaredValueInput) : null;
+  const currencyCode = value(formData, "currencyCode").toUpperCase();
+
+  if (
+    ![originCountry, originCity, destinationCountry, destinationCity, itemCategory, itemDescription].every((v) => validText(v, 500)) ||
+    (originCountry === destinationCountry && originCity === destinationCity) ||
+    !Number.isFinite(weightKg) || weightKg <= 0 || weightKg > 500 ||
+    (declaredValue !== null && (!Number.isFinite(declaredValue) || declaredValue < 0)) ||
+    !/^[A-Z]{3}$/.test(currencyCode)
+  ) redirect("/shipments/new?error=invalid");
+
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { error: roleError } = await supabase.rpc("set_my_marketplace_role", { p_role: "sender" });
+  if (roleError) redirect("/shipments/new?error=role");
+
+  const { data, error } = await supabase.from("shipments").insert({
+    sender_id: user.id,
+    origin_country: originCountry,
+    origin_city: originCity,
+    destination_country: destinationCountry,
+    destination_city: destinationCity,
+    requested_handover_at: requestedHandoverAt ? new Date(requestedHandoverAt).toISOString() : null,
+    weight_kg: weightKg,
+    item_category: itemCategory,
+    item_description: itemDescription,
+    declared_value: declaredValue,
+    currency_code: currencyCode
+  }).select("id").single();
+
+  if (error || !data) redirect("/shipments/new?error=create");
+  const { error: publishError } = await supabase.rpc("publish_shipment", { p_shipment_id: data.id });
+  if (publishError) redirect("/shipments/new?error=publish");
+  redirect("/dashboard?created=shipment");
+}
