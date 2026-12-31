@@ -13,7 +13,8 @@ Committed migrations are source-controlled changes, not proof that they have bee
 - `00007_admin_moderation.sql`: admin-only identity verification review, review moderation, dispute resolution, and scoped access to private review documents/evidence.
 - `00008_booking_lifecycle_tracking.sql`: partial uniqueness for rebookable cancelled/refunded bookings, two-party handover/delivery confirmations, private tracking history, and service-role unpaid-booking expiry.
 - `00009_unpaid_booking_cancellation.sql`: sender/traveler cancellation of unpaid bookings with capacity release and matching-request restoration.
-- `00010_shipment_moderation.sql`: admin review gate for shipment publication and sender-controlled resubmission after changes.\n- `00011_booking_delivery_proofs.sql`: private handover/delivery proof metadata and storage bucket with booking-party/admin read policies.
+- `00010_shipment_moderation.sql`: admin review gate for shipment publication and sender-controlled resubmission after changes.
+- `00011_booking_delivery_proofs.sql`: private handover/delivery proof metadata and storage bucket with booking-party/admin read policies.
 - The duplicate `00001_profiles_placeholder.sql` was removed to avoid duplicate migration versions.
 
 ## Implemented behavior
