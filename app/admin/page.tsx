@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { reviewAgencyApplicationAction, reviewAdCampaignAction, reviewVerificationAction, moderateReviewAction, resolveDisputeAction } from "@/app/marketplace/actions";
+import { reviewAgencyApplicationAction, reviewAdCampaignAction, reviewVerificationAction, moderateReviewAction, resolveDisputeAction, reviewShipmentModerationAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDirection } from "@/lib/locales";
 import { getMessages } from "@/lib/i18n/messages";
@@ -14,13 +14,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const { data: adminRole } = await supabase.from("user_roles")
     .select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
   if (!adminRole) redirect("/dashboard");
-  const [agencyResult, campaignResult, auditResult, verificationResult, reviewResult, disputeResult] = await Promise.all([
+  const [agencyResult, campaignResult, auditResult, verificationResult, reviewResult, disputeResult, shipmentResult] = await Promise.all([
     supabase.from("agencies").select("id,legal_name,display_name,registration_country,contact_email,created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(100),
     supabase.from("advertising_campaigns").select("id,title,description,budget,currency_code,starts_at,ends_at,agency_id").eq("status", "pending_review").order("created_at", { ascending: true }).limit(100),
     supabase.from("admin_audit_logs").select("id,action,entity_type,entity_id,details,created_at").order("created_at", { ascending: false }).limit(100),
     supabase.from("user_verifications").select("id,user_id,document_type,document_path,submitted_at").eq("status", "pending").order("submitted_at", { ascending: true }).limit(100),
     supabase.from("reviews").select("id,booking_id,reviewer_id,reviewee_id,rating,comment,created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(100),
-    supabase.from("disputes").select("id,booking_id,opened_by,category,description,status,created_at").in("status", ["open", "under_review"]).order("created_at", { ascending: true }).limit(100)
+    supabase.from("disputes").select("id,booking_id,opened_by,category,description,status,created_at").in("status", ["open", "under_review"]).order("created_at", { ascending: true }).limit(100),
+    supabase.from("shipments").select("id,sender_id,origin_country,origin_city,destination_country,destination_city,weight_kg,item_category,item_description,created_at").eq("status", "open").eq("moderation_status", "pending").order("created_at", { ascending: true }).limit(100)
   ]);
   const verificationUrls = new Map<string, string>();
   for (const verification of verificationResult.data ?? []) {
@@ -70,6 +71,27 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <div className="action-grid">
                 <button className="btn primary" name="decision" value="approve" type="submit">{en ? "Approve" : "موافقة"}</button>
                 <button className="btn" name="decision" value="reject" type="submit">{en ? "Reject" : "رفض"}</button>
+              </div>
+            </form>
+          </article>
+        ))}
+      </section>
+      <section className="section">
+        <h2>{en ? "Shipment safety review" : "مراجعة سلامة الشحنات"}</h2>
+        {(shipmentResult.data ?? []).length === 0 ? <p className="muted">{en ? "No shipments awaiting moderation." : "لا توجد شحنات بانتظار المراجعة."}</p> : null}
+        {(shipmentResult.data ?? []).map((shipment) => (
+          <article className="market-card" key={shipment.id}>
+            <h2>{shipment.origin_city}، {shipment.origin_country} ← {shipment.destination_city}، {shipment.destination_country}</h2>
+            <p>{shipment.item_category} · {shipment.weight_kg} kg</p>
+            <p>{shipment.item_description}</p>
+            <p className="muted">{en ? "Sender ID" : "معرّف المرسل"}: {shipment.sender_id}</p>
+            <form action={reviewShipmentModerationAction} className="auth-form compact-form">
+              <input type="hidden" name="shipmentId" value={shipment.id} />
+              <label className="field">{en ? "Moderation note" : "ملاحظة المراجعة"}<textarea name="note" rows={2} maxLength={1500} /></label>
+              <div className="action-grid">
+                <button className="btn primary" name="decision" value="approved" type="submit">{en ? "Approve and publish" : "موافقة ونشر"}</button>
+                <button className="btn" name="decision" value="requires_changes" type="submit">{en ? "Request changes" : "طلب تعديل"}</button>
+                <button className="btn" name="decision" value="rejected" type="submit">{en ? "Reject" : "رفض"}</button>
               </div>
             </form>
           </article>
