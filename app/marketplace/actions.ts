@@ -13,7 +13,7 @@ function validText(input: string, max = 120): boolean {
 }
 
 function parseUtcDateTime(input: string): Date {
-  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(input)) return new Date(Number.NaN);
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(input)) return new Date(Number.NaN);
   return new Date(`${input}:00Z`);
 }
 
@@ -403,9 +403,9 @@ export async function createAgencyApplicationAction(formData: FormData): Promise
     displayName.length < 2 || displayName.length > 120 ||
     registrationCountry.length < 2 || registrationCountry.length > 120 ||
     registrationNumber.length > 120 ||
-    !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail) ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail) ||
     contactPhone.length > 32 ||
-    (websiteUrl && (!/^https:\\/\\//i.test(websiteUrl) || websiteUrl.length > 500))
+    (websiteUrl && (!/^https:\/\/\//i.test(websiteUrl) || websiteUrl.length > 500))
   ) redirect("/agency?error=invalid");
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
@@ -433,7 +433,7 @@ export async function createAdCampaignAction(formData: FormData): Promise<void> 
   if (
     !/^[0-9a-f-]{36}$/i.test(agencyId) || title.length < 3 || title.length > 120 ||
     description.length < 10 || description.length > 1000 ||
-    !/^https:\\/\\//i.test(destinationUrl) || destinationUrl.length > 1000 ||
+    !/^https:\/\/\//i.test(destinationUrl) || destinationUrl.length > 1000 ||
     !Number.isFinite(budget) || budget <= 0 || budget > 100000000 ||
     !/^[A-Z]{3}$/.test(currencyCode) ||
     !Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) ||
