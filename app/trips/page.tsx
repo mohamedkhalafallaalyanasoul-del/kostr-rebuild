@@ -40,13 +40,14 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
   }
   const trips = (tripRows ?? []) as unknown as Trip[];
   const locale = resolveLocale(lang);
-  const messages = getMessages(locale);\n  const en = locale === "en";
+  const messages = getMessages(locale);
+  const en = locale === "en";
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
       <SiteHeader locale={locale} messages={messages} pathname="/trips" />
       <p className="mark">MARKETPLACE</p>
-      <h1>{{en ? "Available trips" : "الرحلات المتاحة"}}</h1>
-      <p className="muted">{{en ? "Browse published trips that have not departed and request a match for your shipment." : "تصفح الرحلات المنشورة التي لم يحن موعد مغادرتها، واطلب مطابقة شحنتك مع رحلة مناسبة."}}</p>
+      <h1>{en ? "Available trips" : "الرحلات المتاحة"}</h1>
+      <p className="muted">{en ? "Browse published trips that have not departed and request a match for your shipment." : "تصفح الرحلات المنشورة التي لم يحن موعد مغادرتها، واطلب مطابقة شحنتك مع رحلة مناسبة."}</p>
       {(sponsoredCampaigns ?? []).length > 0 ? (
         <section className="section sponsored-section" aria-label="Sponsored">
           <p className="mark">{en ? "Sponsored ads" : "إعلانات ممولة"}</p>
@@ -61,13 +62,13 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
         </section>
       ) : null}
       <form method="get" className="auth-form compact-form">
-        <label className="field">{{en ? "Origin city" : "مدينة المغادرة"}}<input name="origin" defaultValue={origin} maxLength={80} /></label>
-        <label className="field">{{en ? "Destination city" : "مدينة الوصول"}}<input name="destination" defaultValue={destination} maxLength={80} /></label>
-        <label className="field">{{en ? "Departing after (UTC)" : "المغادرة ابتداءً من (UTC)"}}<input name="after" type="date" defaultValue={after} /></label>
-        <button className="btn" type="submit">{{en ? "Search trips" : "بحث في الرحلات"}}</button>
+        <label className="field">{en ? "Origin city" : "مدينة المغادرة"}<input name="origin" defaultValue={origin} maxLength={80} /></label>
+        <label className="field">{en ? "Destination city" : "مدينة الوصول"}<input name="destination" defaultValue={destination} maxLength={80} /></label>
+        <label className="field">{en ? "Departing after (UTC)" : "المغادرة ابتداءً من (UTC)"}<input name="after" type="date" defaultValue={after} /></label>
+        <button className="btn" type="submit">{en ? "Search trips" : "بحث في الرحلات"}</button>
       </form>
-      {error ? <p className="form-error">{{en ? "Request failed. The trip or shipment may no longer be available, or a matching request already exists." : "لم يكتمل الطلب. قد تكون الرحلة أو الشحنة لم تعد متاحة، أو سبق إرسال طلب مطابق."}}</p> : null}
-      {trips.length === 0 ? <p className="section">{{en ? "No published trips are currently available." : "لا توجد رحلات منشورة متاحة حاليًا."}}</p> : null}
+      {error ? <p className="form-error">{en ? "Request failed. The trip or shipment may no longer be available, or a matching request already exists." : "لم يكتمل الطلب. قد تكون الرحلة أو الشحنة لم تعد متاحة، أو سبق إرسال طلب مطابق."}</p> : null}
+      {trips.length === 0 ? <p className="section">{en ? "No published trips are currently available." : "لا توجد رحلات منشورة متاحة حاليًا."}</p> : null}
       {trips.map((trip) => (
         <article className="market-card" key={trip.id}>
           <h2>{trip.origin_city}، {trip.origin_country} ← {trip.destination_city}، {trip.destination_country}</h2>
@@ -78,8 +79,8 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
           {user && shipmentRows.length > 0 ? (
             <form action={createShipmentRequestAction} className="auth-form compact-form">
               <input type="hidden" name="tripId" value={trip.id} />
-              <label className="field">{{en ? "Choose your shipment" : "اختر شحنتك"}}<select name="shipmentId" required defaultValue="">
-                  <option value="" disabled>{{en ? "Choose an open shipment" : "اختر شحنة مفتوحة"}}</option>
+              <label className="field">{en ? "Choose your shipment" : "اختر شحنتك"}<select name="shipmentId" required defaultValue="">
+                  <option value="" disabled>{en ? "Choose an open shipment" : "اختر شحنة مفتوحة"}</option>
                   {shipmentRows.map((shipment) => (
                     <option key={shipment.id} value={shipment.id}>
                       {shipment.origin_city} ← {shipment.destination_city} · {shipment.weight_kg} كجم
@@ -87,13 +88,13 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
                   ))}
                 </select>
               </label>
-              <label className="field">{{en ? "Message to traveler (optional)" : "رسالة للمسافر (اختياري)"}}<textarea name="message" rows={2} maxLength={1000} /></label>
-              <button className="btn primary" type="submit">{{en ? "Send match request" : "إرسال طلب مطابقة"}}</button>
+              <label className="field">{en ? "Message to traveler (optional)" : "رسالة للمسافر (اختياري)"}<textarea name="message" rows={2} maxLength={1000} /></label>
+              <button className="btn primary" type="submit">{en ? "Send match request" : "إرسال طلب مطابقة"}</button>
             </form>
-          ) : user ? <p className="muted">{{en ? "Create and publish a shipment before requesting this trip." : "أنشئ شحنة وانشرها أولًا حتى تتمكن من طلب هذه الرحلة."}}</p> : <Link href="/login">{{en ? "Log in to send a request" : "سجّل الدخول لإرسال طلب"}}</Link>}
+          ) : user ? <p className="muted">{en ? "Create and publish a shipment before requesting this trip." : "أنشئ شحنة وانشرها أولًا حتى تتمكن من طلب هذه الرحلة."}</p> : <Link href="/login">{en ? "Log in to send a request" : "سجّل الدخول لإرسال طلب"}</Link>}
         </article>
       ))}
-      <Link href="/dashboard">{{en ? "Dashboard" : "لوحة التحكم"}}</Link>
+      <Link href="/dashboard">{en ? "Dashboard" : "لوحة التحكم"}</Link>
     </main>
   );
 }
