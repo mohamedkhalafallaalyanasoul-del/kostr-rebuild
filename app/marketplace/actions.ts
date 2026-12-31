@@ -225,3 +225,32 @@ export async function markNotificationReadAction(formData: FormData): Promise<vo
   if (error) redirect("/notifications?error=update");
   redirect("/notifications");
 }
+
+
+export async function updateProfileAction(formData: FormData): Promise<void> {
+  const fullName = value(formData, "fullName");
+  const phone = value(formData, "phone");
+  const countryCode = value(formData, "countryCode").toUpperCase();
+  const city = value(formData, "city");
+  const preferredLocale = value(formData, "preferredLocale");
+  const bio = value(formData, "bio");
+  if (
+    fullName.length < 2 || fullName.length > 120 ||
+    phone.length > 32 || (phone && !/^\\+?[0-9 ()-]{6,32}$/.test(phone)) ||
+    countryCode.length > 2 || (countryCode && !/^[A-Z]{2}$/.test(countryCode)) ||
+    city.length > 120 || !["ar", "en"].includes(preferredLocale) || bio.length > 1000
+  ) redirect("/profile?error=invalid");
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.from("profiles").update({
+    full_name: fullName,
+    phone: phone || null,
+    country_code: countryCode || null,
+    city: city || null,
+    preferred_locale: preferredLocale,
+    bio: bio || null
+  }).eq("id", user.id);
+  if (error) redirect("/profile?error=save");
+  redirect("/profile?saved=1");
+}
