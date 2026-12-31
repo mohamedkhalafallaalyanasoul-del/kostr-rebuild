@@ -33,4 +33,4 @@ A provider adapter must implement:
 
 ## Current status
 
-The database contains payment-intent, event, refund, commission, and payout ledger foundations. No provider adapter, webhook endpoint, checkout UI, automated payout, or real-money transaction is implemented.
+The database contains payment-intent, event, refund, commission, and payout ledger foundations, including service-role-only RPCs to create payment-intent records, confirm/fail payments, and record/confirm refunds. No provider adapter, webhook endpoint, checkout UI, automated payout, or real-money transaction is implemented.
