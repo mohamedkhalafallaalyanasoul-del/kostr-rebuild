@@ -70,4 +70,5 @@ jobs:
 
       - name: Stop local Supabase
         if: always()
-        run: supabase stop
+        timeout-minutes: 5
+        run: supabase stop --no-backup
