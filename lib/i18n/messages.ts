@@ -23,6 +23,19 @@ export type Messages = {
   backHome: string;
   navLogin: string;
   navRegister: string;
+  navDashboard: string;
+  navLogout: string;
+  emailLabel: string;
+  passwordLabel: string;
+  fullNameLabel: string;
+  confirmPasswordLabel: string;
+  acceptTermsLabel: string;
+  pleaseWait: string;
+  noAccount: string;
+  hasAccount: string;
+  dashboardTitle: string;
+  dashboardWelcome: string;
+  dashboardHint: string;
 };
 
 const ar: Messages = {
@@ -35,15 +48,15 @@ const ar: Messages = {
     "المسافر ينشر رحلته والوزن المتاح. المرسل يبحث عن رحلة مناسبة ويرسل طلبًا. بعد الاتفاق يتم الحجز والمتابعة والتقييم داخل المنصة.",
   statusTitle: "حالة المشروع الحالية",
   statusIntro:
-    "هذا المستودع في مرحلة الأساس (Foundation). الهيكل موجود، واللغتان العربية والإنجليزية معتمدتان فقط، واتجاه الواجهة الافتراضي من اليمين لليسار.",
+    "مرحلة الأساس تعمل. الحسابات متاحة للتجربة. الرحلات والشحنات والدفع لم تُبنَ بعد.",
   statusItems: [
-    "لا يوجد تسجيل دخول بعد",
-    "لا يوجد نشر رحلات أو طلبات إرسال",
-    "لا يوجد دفع أو محادثات أو تقييمات",
-    "قاعدة البيانات وSupabase Auth لم يُفعّلا بعد"
+    "التسجيل وتسجيل الدخول متوفران",
+    "لا يوجد نشر رحلات أو طلبات إرسال بعد",
+    "لا يوجد دفع أو محادثات أو تقييمات بعد",
+    "لوحة التحكم أساسية فقط"
   ],
   statusNext:
-    "الميزات ستُبنى على مراحل حسب وثيقة المواصفات الكاملة، بدءًا من الحسابات والملفات الشخصية ثم الرحلات والشحنات.",
+    "الخطوة التالية: الملفات الشخصية، ثم نشر الرحلات وطلبات الإرسال.",
   languagesTitle: "اللغات",
   defaultLanguage: "اللغة الافتراضية",
   supportedLanguages: "اللغات المعتمدة حاليًا",
@@ -53,11 +66,24 @@ const ar: Messages = {
   switchToEn: "English",
   loginTitle: "تسجيل الدخول",
   registerTitle: "إنشاء حساب",
-  authNotReady:
-    "هذه الصفحة مؤقتة. نظام الحسابات وSupabase Auth لم يُبنَ بعد.",
+  authNotReady: "",
   backHome: "العودة للصفحة الرئيسية",
   navLogin: "دخول",
-  navRegister: "حساب جديد"
+  navRegister: "حساب جديد",
+  navDashboard: "لوحتي",
+  navLogout: "خروج",
+  emailLabel: "البريد الإلكتروني",
+  passwordLabel: "كلمة المرور",
+  fullNameLabel: "الاسم الكامل",
+  confirmPasswordLabel: "تأكيد كلمة المرور",
+  acceptTermsLabel: "أوافق على شروط الاستخدام",
+  pleaseWait: "جاري التنفيذ…",
+  noAccount: "ليس لديك حساب؟",
+  hasAccount: "لديك حساب؟",
+  dashboardTitle: "لوحة التحكم",
+  dashboardWelcome: "مرحبًا",
+  dashboardHint:
+    "أنت داخل حسابك. نشر الرحلات وطلبات الإرسال سيأتيان في المرحلة التالية."
 };
 
 const en: Messages = {
@@ -70,15 +96,14 @@ const en: Messages = {
     "A traveler publishes their trip and available weight. A sender searches for a suitable trip and submits a request. After agreement, booking, tracking, and reviews happen inside the platform.",
   statusTitle: "Current project status",
   statusIntro:
-    "This repository is in the Foundation phase. The structure is in place, only Arabic and English are supported, and the default interface direction is right-to-left.",
+    "Foundation is active. Accounts work for testing. Trips, shipments, and payments are not built yet.",
   statusItems: [
-    "Login is not built yet",
+    "Sign up and log in are available",
     "Trip publishing and shipment requests are not built yet",
     "Payments, chat, and reviews are not built yet",
-    "Database and Supabase Auth are not activated yet"
+    "Dashboard is basic only"
   ],
-  statusNext:
-    "Features will be built in phases according to the full product specification, starting with accounts and profiles, then trips and shipments.",
+  statusNext: "Next: profiles, then trip publishing and shipment requests.",
   languagesTitle: "Languages",
   defaultLanguage: "Default language",
   supportedLanguages: "Currently supported languages",
@@ -88,11 +113,24 @@ const en: Messages = {
   switchToEn: "English",
   loginTitle: "Log in",
   registerTitle: "Create account",
-  authNotReady:
-    "This page is a placeholder. Accounts and Supabase Auth are not built yet.",
+  authNotReady: "",
   backHome: "Back to home",
   navLogin: "Log in",
-  navRegister: "Sign up"
+  navRegister: "Sign up",
+  navDashboard: "Dashboard",
+  navLogout: "Log out",
+  emailLabel: "Email",
+  passwordLabel: "Password",
+  fullNameLabel: "Full name",
+  confirmPasswordLabel: "Confirm password",
+  acceptTermsLabel: "I agree to the terms of use",
+  pleaseWait: "Please wait…",
+  noAccount: "No account?",
+  hasAccount: "Already have an account?",
+  dashboardTitle: "Dashboard",
+  dashboardWelcome: "Welcome",
+  dashboardHint:
+    "You are signed in. Trip publishing and shipment requests come in the next phase."
 };
 
 const dictionaries: Record<Locale, Messages> = {
