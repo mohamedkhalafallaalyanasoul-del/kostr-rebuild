@@ -1,13 +1,12 @@
-import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 import {
   defaultLocale,
   getDirection,
   getLocaleLabel,
-  isLocale,
-  locales,
-  type Locale
+  locales
 } from "@/lib/locales";
 import { getMessages } from "@/lib/i18n/messages";
+import { resolveLocale } from "@/lib/i18n/get-locale";
 
 type HomePageProps = {
   searchParams?: Promise<{ lang?: string }>;
@@ -15,14 +14,13 @@ type HomePageProps = {
 
 export default async function HomePage({ searchParams }: HomePageProps) {
   const params = searchParams ? await searchParams : {};
-  const requested = params.lang;
-  const locale: Locale = requested && isLocale(requested) ? requested : defaultLocale;
+  const locale = resolveLocale(params.lang);
   const messages = getMessages(locale);
   const dir = getDirection(locale);
 
   return (
     <main className="home" dir={dir} lang={locale}>
-      <LanguageSwitcher current={locale} />
+      <SiteHeader locale={locale} messages={messages} />
 
       <header className="hero">
         <p className="mark">{messages.brand}</p>
