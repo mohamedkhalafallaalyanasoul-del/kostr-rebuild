@@ -12,7 +12,7 @@ export default async function ShipmentsPage({ searchParams }: { searchParams: Pr
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const { data } = await supabase.from("shipments")
-    .select("id,origin_country,origin_city,destination_country,destination_city,weight_kg,item_category,item_description,status,created_at")
+    .select("id,origin_country,origin_city,destination_country,destination_city,weight_kg,item_category,item_description,status,moderation_status,moderation_note,created_at")
     .eq("sender_id", user.id).order("created_at", { ascending: false }).limit(100);
   const shipments = data ?? [];
   const locale = resolveLocale(lang);
@@ -21,15 +21,16 @@ export default async function ShipmentsPage({ searchParams }: { searchParams: Pr
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
       <SiteHeader locale={locale} messages={messages} pathname="/shipments" />
-      <p className="mark">SENDER</p>
+      <p className="mark">{en ? "SENDER" : "المرسل"}</p>
       <h1>{en ? "My shipments" : "شحناتي"}</h1>
       <p><Link href="/shipments/new" className="btn primary">{en ? "Create shipment" : "إنشاء شحنة جديدة"}</Link></p>
       {shipments.length === 0 ? <p className="section">{en ? "You have not created any shipments yet." : "لم تنشئ أي شحنات بعد."}</p> : null}
       {shipments.map((shipment) => (
         <article className="market-card" key={shipment.id}>
           <h2>{shipment.origin_city}، {shipment.origin_country} ← {shipment.destination_city}، {shipment.destination_country}</h2>
-          <p>الوزن: {shipment.weight_kg} كجم · الحالة: {shipment.status}</p>
+          <p>{en ? "Weight:" : "الوزن:"} {shipment.weight_kg} kg · {en ? "Status:" : "الحالة:"} {shipment.status} · {en ? "Safety review:" : "مراجعة السلامة:"} {shipment.moderation_status}</p>
           <p>{shipment.item_category}: {shipment.item_description}</p>
+          {shipment.moderation_note ? <p className="form-error">{en ? "Review note:" : "ملاحظة المراجعة:"} {shipment.moderation_note}</p> : null}
         </article>
       ))}
       <Link href="/trips">{en ? "Browse trips" : "تصفح الرحلات"}</Link>
