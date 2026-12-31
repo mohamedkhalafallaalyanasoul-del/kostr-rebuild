@@ -6,40 +6,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDirection } from "@/lib/locales";
 import { getMessages } from "@/lib/i18n/messages";
 import { resolveLocale } from "@/lib/i18n/get-locale";
-
-type Shipment = {
-  id: string;
-  origin_country: string;
-  origin_city: string;
-  destination_country: string;
-  destination_city: string;
-  requested_handover_at: string | null;
-  weight_kg: number;
-  item_category: string;
-};
-
-type Trip = {
-  id: string;
-  origin_country: string;
-  origin_city: string;
-  destination_country: string;
-  destination_city: string;
-  departure_at: string;
-  capacity_kg: number;
-  booked_kg: number;
-  price_per_kg: number;
-  currency_code: string;
-  traveler_id: string;
-};
-
-type Match = { shipment: Shipment; trip: Trip; availableKg: number };
-
-function routeMatches(shipment: Shipment, trip: Trip): boolean {
-  return shipment.origin_country.toLocaleLowerCase() === trip.origin_country.toLocaleLowerCase() &&
-    shipment.origin_city.toLocaleLowerCase() === trip.origin_city.toLocaleLowerCase() &&
-    shipment.destination_country.toLocaleLowerCase() === trip.destination_country.toLocaleLowerCase() &&
-    shipment.destination_city.toLocaleLowerCase() === trip.destination_city.toLocaleLowerCase();
-}
+import { findRankedMatches, type MatchShipment, type MatchTrip } from "@/lib/marketplace/matching";
 
 export default async function MatchesPage({ searchParams }: { searchParams: Promise<{ lang?: string; error?: string }> }) {
   const { lang, error } = await searchParams;
@@ -59,26 +26,9 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
       .order("departure_at", { ascending: true }).limit(200)
   ]);
 
-  const shipments = (shipmentResult.data ?? []) as Shipment[];
-  const trips = (tripResult.data ?? []) as Trip[];
-  const matches: Match[] = [];
-  for (const shipment of shipments) {
-    for (const trip of trips) {
-      const availableKg = Number(trip.capacity_kg) - Number(trip.booked_kg);
-      if (trip.traveler_id === user.id || !routeMatches(shipment, trip) ||
-          availableKg < Number(shipment.weight_kg) ||
-          (shipment.requested_handover_at && new Date(trip.departure_at).getTime() < new Date(shipment.requested_handover_at).getTime())) {
-        continue;
-      }
-      matches.push({ shipment, trip, availableKg });
-    }
-  }
-
-  matches.sort((a, b) => {
-    const priceDifference = Number(a.trip.price_per_kg) - Number(b.trip.price_per_kg);
-    if (priceDifference !== 0) return priceDifference;
-    return new Date(a.trip.departure_at).getTime() - new Date(b.trip.departure_at).getTime();
-  });
+  const shipments = (shipmentResult.data ?? []) as MatchShipment[];
+  const trips = (tripResult.data ?? []) as MatchTrip[];
+  const matches = findRankedMatches(shipments, trips, user.id);
 
   const locale = resolveLocale(lang);
   const en = locale === "en";
