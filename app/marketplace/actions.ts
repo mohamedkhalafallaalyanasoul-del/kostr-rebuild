@@ -617,3 +617,45 @@ export async function reviewShipmentModerationAction(formData: FormData): Promis
   if (error) redirect("/admin?error=shipment");
   redirect("/admin?updated=shipment");
 }
+
+
+export async function updateDraftShipmentAction(formData: FormData): Promise<void> {
+  const shipmentId = value(formData, "shipmentId");
+  const originCountry = value(formData, "originCountry");
+  const originCity = value(formData, "originCity");
+  const destinationCountry = value(formData, "destinationCountry");
+  const destinationCity = value(formData, "destinationCity");
+  const requestedHandoverAt = value(formData, "requestedHandoverAt");
+  const weightKg = Number(value(formData, "weightKg"));
+  const itemCategory = value(formData, "itemCategory");
+  const itemDescription = value(formData, "itemDescription");
+  const declaredValueInput = value(formData, "declaredValue");
+  const declaredValue = declaredValueInput ? Number(declaredValueInput) : null;
+  const currencyCode = value(formData, "currencyCode").toUpperCase();
+  const contentsConfirmed = formData.get("confirmContentsKnown") === "on";
+
+  if (
+    !/^[0-9a-f-]{36}$/i.test(shipmentId) || !contentsConfirmed ||
+    ![originCountry, originCity, destinationCountry, destinationCity, itemCategory, itemDescription].every((v) => validText(v, 500)) ||
+    (originCountry === destinationCountry && originCity === destinationCity) ||
+    !validOptionalDate(requestedHandoverAt) ||
+    !Number.isFinite(weightKg) || weightKg <= 0 || weightKg > 500 ||
+    (declaredValue !== null && (!Number.isFinite(declaredValue) || declaredValue < 0)) ||
+    !/^[A-Z]{3}$/.test(currencyCode)
+  ) redirect(`/shipments/${shipmentId}/edit?error=invalid`);
+
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.from("shipments").update({
+    origin_country: originCountry, origin_city: originCity,
+    destination_country: destinationCountry, destination_city: destinationCity,
+    requested_handover_at: requestedHandoverAt ? parseUtcDateTime(requestedHandoverAt).toISOString() : null,
+    weight_kg: weightKg, item_category: itemCategory, item_description: itemDescription,
+    declared_value: declaredValue, currency_code: currencyCode
+  }).eq("id", shipmentId).eq("sender_id", user.id).eq("status", "draft");
+  if (error) redirect(`/shipments/${shipmentId}/edit?error=save`);
+  const { error: publishError } = await supabase.rpc("publish_shipment", { p_shipment_id: shipmentId });
+  if (publishError) redirect(`/shipments/${shipmentId}/edit?error=submit`);
+  redirect("/shipments?updated=resubmitted");
+}
