@@ -18,25 +18,26 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   const notifications = data ?? [];
   const locale = resolveLocale(lang);
   const dictionary = getMessages(locale);
+  const en = locale === "en";
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
       <SiteHeader locale={locale} messages={dictionary} pathname="/notifications" />
       <p className="mark">NOTIFICATIONS</p>
-      <h1>الإشعارات</h1>
-      {error ? <p className="form-error">تعذر تحديث الإشعار.</p> : null}
-      {notifications.length === 0 ? <p className="section">لا توجد إشعارات حتى الآن.</p> : null}
+      <h1>{en ? "Notifications" : "الإشعارات"}</h1>
+      {error ? <p className="form-error">{en ? "Could not update notification." : "تعذر تحديث الإشعار."}</p> : null}
+      {notifications.length === 0 ? <p className="section">{en ? "No notifications yet." : "لا توجد إشعارات حتى الآن."}</p> : null}
       {notifications.map((notification) => (
         <article className={notification.read_at ? "market-card notification-read" : "market-card"} key={notification.id}>
           <h2>{notification.title}</h2>
           <p>{notification.body}</p>
-          <p className="muted">{new Date(notification.created_at).toLocaleString("ar")}</p>
-          {notification.target_path ? <Link href={notification.target_path}>فتح</Link> : null}
+          <p className="muted">{new Date(notification.created_at).toLocaleString(en ? "en" : "ar")}</p>
+          {notification.target_path ? <Link href={notification.target_path}>{en ? "Open" : "فتح"}</Link> : null}
           {!notification.read_at ? (
             <form action={markNotificationReadAction}>
               <input type="hidden" name="notificationId" value={notification.id} />
-              <button className="btn" type="submit">تحديد كمقروء</button>
+              <button className="btn" type="submit">{en ? "Mark as read" : "تحديد كمقروء"}</button>
             </form>
-          ) : <p className="muted">مقروء</p>}
+          ) : <p className="muted">{en ? "Read" : "مقروء"}</p>}
         </article>
       ))}
     </main>
