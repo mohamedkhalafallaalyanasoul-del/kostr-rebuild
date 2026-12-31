@@ -6,6 +6,7 @@ import type { Messages } from "@/lib/i18n/messages";
 type SiteHeaderProps = {
   locale: Locale;
   messages: Messages;
+  pathname?: string;
 };
 
 function withLang(path: string, locale: Locale): string {
@@ -14,7 +15,7 @@ function withLang(path: string, locale: Locale): string {
   return `${path}${sep}lang=${locale}`;
 }
 
-export function SiteHeader({ locale, messages }: SiteHeaderProps) {
+export function SiteHeader({ locale, messages, pathname = "/" }: SiteHeaderProps) {
   return (
     <header className="site-header">
       <div className="site-header-inner">
@@ -25,7 +26,7 @@ export function SiteHeader({ locale, messages }: SiteHeaderProps) {
           <Link href={withLang("/login", locale)}>{messages.navLogin}</Link>
           <Link href={withLang("/register", locale)}>{messages.navRegister}</Link>
         </nav>
-        <LanguageSwitcher current={locale} />
+        <LanguageSwitcher current={locale} pathname={pathname} />
       </div>
     </header>
   );
