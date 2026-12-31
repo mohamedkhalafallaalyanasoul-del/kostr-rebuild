@@ -14,7 +14,7 @@ export default async function NewShipmentPage({ searchParams }: { searchParams: 
       <SiteHeader locale={locale} messages={messages} pathname="/shipments/new" />
       <p className="mark">SENDER</p>
       <h1>إنشاء شحنة جديدة</h1>
-      <p className="muted">صف الغرض بوضوح، ولا تُدرج أي مواد محظورة أو غير قانونية.</p>
+      <p className="muted">صف الغرض بوضوح، ولا تُدرج أي مواد محظورة أو غير قانونية. <Link href="/safety">راجع إرشادات الأغراض المحظورة والمقيدة.</Link></p>
       {error ? <p className="form-error">تعذر إنشاء الشحنة. راجع البيانات وتأكد من إعداد قاعدة البيانات وصلاحيات الحساب.</p> : null}
       <form action={createShipmentAction} className="auth-form">
         <label className="field">بلد الاستلام<input name="originCountry" required maxLength={120} /></label>
