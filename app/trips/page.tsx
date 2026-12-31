@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "next/link";\nimport { randomUUID } from "node:crypto";\nimport { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createShipmentRequestAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -31,6 +31,20 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
     .eq("status", "active").eq("payment_status", "paid")
     .lte("starts_at", now).gt("ends_at", now)
     .order("created_at", { ascending: false }).limit(3);
+  if ((sponsoredCampaigns ?? []).length > 0) {
+    try {
+      const adminSupabase = createAdminSupabase();
+      await Promise.all((sponsoredCampaigns ?? []).map((campaign) =>
+        adminSupabase.rpc("record_ad_campaign_event", {
+          p_campaign_id: campaign.id,
+          p_event_type: "impression",
+          p_event_key: randomUUID()
+        })
+      ));
+    } catch {
+      // Ad display remains available when server-side analytics secrets are not configured.
+    }
+  }
   let shipmentRows: { id: string; origin_city: string; destination_city: string; weight_kg: number }[] = [];
   if (user) {
     const { data } = await supabase.from("shipments")
@@ -56,7 +70,7 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
               <span className="sponsored-label">{en ? "Sponsored" : "إعلان ممول"}</span>
               <h2>{ad.title}</h2>
               <p>{ad.description}</p>
-              <a href={ad.destination_url} target="_blank" rel="noopener noreferrer">{en ? "Learn more" : "معرفة المزيد"}</a>
+              <a href={`/ads/${ad.id}/click`} target="_blank" rel="noopener noreferrer">{en ? "Learn more" : "معرفة المزيد"}</a>
             </article>
           ))}
         </section>
