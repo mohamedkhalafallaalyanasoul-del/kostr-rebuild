@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { createShipmentAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { defaultLocale, getDirection } from "@/lib/locales";
-import { getMessages } from "@/lib/i18n/messages";
+import { getDirection } from "@/lib/locales";
+import { getMessages } from "@/lib/i18n/messages";\nimport { resolveLocale } from "@/lib/i18n/get-locale";
 
-export default async function NewShipmentPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
-  const locale = defaultLocale;
+export default async function NewShipmentPage({ searchParams }: { searchParams: Promise<{ error?: string; lang?: string }> }) {
+  const { error, lang } = await searchParams;
+  const locale = resolveLocale(lang);
   const messages = getMessages(locale);
   return (
     <main className="home" dir={getDirection(locale)} lang={locale}>
