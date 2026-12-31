@@ -3,8 +3,9 @@ import { defaultLocale } from "@/lib/locales";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "KOSTR",
-  description: "أساس إعادة بناء سوق سعة الأمتعة. العربية والإنجليزية فقط. الميزات لم تُبنَ بعد."
+  title: "KOSTR — سوق مشاركة سعة الأمتعة",
+  description:
+    "منصة دولية تربط المرسلين بالمسافرين الذين لديهم سعة متاحة في أمتعتهم. العربية والإنجليزية فقط في هذه المرحلة."
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
