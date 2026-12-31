@@ -29,10 +29,10 @@
 
 - 12 migration تُطبّق على قاعدة Supabase محلية نظيفة.
 - 73 اختبار قاعدة بيانات ناجح، تشمل فحوص المخطط والصلاحيات وسلوك RLS لمرسل ومسافر ومدير ومستخدم غير ذي صلة.
-- TypeScript وESLint واختبارات الوحدة وبناء الإنتاج ناجحة.
+- TypeScript وESLint وبناء الإنتاج ناجحة؛ 12 اختبار وحدة و73 اختبار قاعدة بيانات (pgTAP/RLS) ناجحة في آخر تشغيل CI مكتمل.
 - `npm audit` أبلغ عن صفر ثغرات في شجرة التبعيات التي فُحصت.
 
-آخر تشغيل ناجح: [GitHub Actions](https://github.com/mohamedkhalafallaalyanasoul-del/kostr-rebuild/actions/runs/52883786426).
+سجل التشغيلات والتحقق المستمر: [GitHub Actions](https://github.com/mohamedkhalafallaalyanasoul-del/kostr-rebuild/actions).
 
 ## ما يتطلب استكمالًا قبل الإنتاج
 
