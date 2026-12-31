@@ -159,7 +159,9 @@ begin
     raise exception 'Booking is not awaiting payment' using errcode = '22023';
   end if;
   if length(btrim(coalesce(p_provider_code, ''))) < 2
-     or length(btrim(coalesce(p_idempotency_key, ''))) < 8 then
+     or length(btrim(coalesce(p_provider_intent_id, ''))) = 0
+     or length(btrim(coalesce(p_idempotency_key, ''))) < 8
+     or (p_expires_at is not null and p_expires_at <= now()) then
     raise exception 'Provider and idempotency key are required' using errcode = '22023';
   end if;
 
@@ -224,6 +226,10 @@ begin
     'processed', now()
   )
   on conflict (provider_code, provider_event_id) do nothing;
+
+  if length(btrim(coalesce(p_provider_event_id, ''))) = 0 then
+    raise exception 'Provider event id is required' using errcode = '22023';
+  end if;
 
   if exists (
     select 1
@@ -318,6 +324,10 @@ begin
 
   if not found then
     raise exception 'Payment intent not found' using errcode = '22023';
+  end if;
+
+  if length(btrim(coalesce(p_provider_event_id, ''))) = 0 then
+    raise exception 'Provider event id is required' using errcode = '22023';
   end if;
 
   if exists (
