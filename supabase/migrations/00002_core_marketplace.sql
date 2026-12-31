@@ -255,8 +255,8 @@ create policy "Trip owner can create a pending offer"
         and t.departure_at > now()
         and s.sender_id <> (select auth.uid())
         and s.status in ('open', 'matching')
-        and weight_kg = s.weight_kg
-        and currency_code = t.currency_code
+        and public.offers.weight_kg = s.weight_kg
+        and public.offers.currency_code = t.currency_code
     )
   );
 revoke all on public.offers from anon, authenticated;
