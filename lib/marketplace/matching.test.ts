@@ -8,7 +8,8 @@ const shipment: MatchShipment = {
   destination_country: "Kenya",
   destination_city: "Nairobi",
   requested_handover_at: "2027-01-02T00:00:00.000Z",
-  weight_kg: 8
+  weight_kg: 8,
+  item_category: "Documents"
 };
 
 const trip = (overrides: Partial<MatchTrip> = {}): MatchTrip => ({
@@ -21,6 +22,7 @@ const trip = (overrides: Partial<MatchTrip> = {}): MatchTrip => ({
   capacity_kg: 20,
   booked_kg: 4,
   price_per_kg: 5,
+  currency_code: "USD",
   traveler_id: "traveler-1",
   ...overrides
 });
