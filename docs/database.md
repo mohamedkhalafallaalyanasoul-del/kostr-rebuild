@@ -31,7 +31,7 @@ Committed migrations are source-controlled changes, not proof that they have bee
 - Handover and delivery confirmation milestones plus booking-party tracking history are implemented. Delivery proofs/attachments and automated payouts remain outstanding.
 - Advanced matching/ranking, delivery proof attachments, message attachments, payment provider callbacks, and full operational moderation remain outstanding.
 - Item-category and prohibited-goods review still needs a controlled catalogue and human moderation; free-text descriptions alone are not a safety control.
-- Notifications cover booking creation, new messages, payment success/failure, and refund confirmation; complete event coverage and delivery channels are not implemented.
+- Notifications cover booking creation, new messages, payment success/failure, refund confirmation, handover/delivery milestones, and unpaid-booking expiry; complete event coverage and delivery channels are not implemented.
 
 ## Remaining schema domains
 
