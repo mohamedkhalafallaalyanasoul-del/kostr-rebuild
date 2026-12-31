@@ -14,6 +14,11 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
   const { data: bookings } = await supabase.from("bookings")
     .select("id,sender_id,traveler_id,weight_kg,trips(origin_city,destination_city),shipments(item_category)")
     .eq("status", "completed").order("created_at", { ascending: false });
+  const completedBookings = (bookings ?? []) as unknown as {
+    id: string; sender_id: string; traveler_id: string; weight_kg: number;
+    trips: { origin_city: string; destination_city: string } | null;
+    shipments: { item_category: string } | null;
+  }[];
   const { data: existing } = await supabase.from("reviews")
     .select("booking_id").eq("reviewer_id", user.id);
   const reviewed = new Set((existing ?? []).map((row) => row.booking_id));
@@ -27,8 +32,8 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       <h1>{en ? "Reviews" : "التقييمات"}</h1>
       {params.submitted ? <p className="form-success">{en ? "Review submitted for moderation." : "تم إرسال التقييم للمراجعة."}</p> : null}
       {params.error ? <p className="form-error">{en ? "Could not submit review. It may already exist or the booking may not be completed." : "تعذر إرسال التقييم. ربما سبق تقييم الحجز أو لم يكتمل بعد."}</p> : null}
-      {(bookings ?? []).length === 0 ? <p className="section">{en ? "Reviews become available after a booking is completed." : "تتاح التقييمات بعد اكتمال الحجز."}</p> : null}
-      {(bookings ?? []).map((booking) => {
+      {completedBookings.length === 0 ? <p className="section">{en ? "Reviews become available after a booking is completed." : "تتاح التقييمات بعد اكتمال الحجز."}</p> : null}
+      {completedBookings.map((booking) => {
         const revieweeId = booking.sender_id === user.id ? booking.traveler_id : booking.sender_id;
         return (
           <article className="market-card" key={booking.id}>
