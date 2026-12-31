@@ -13,7 +13,7 @@ Committed migrations are source-controlled changes, not proof that they have bee
 - `00007_admin_moderation.sql`: admin-only identity verification review, review moderation, dispute resolution, and scoped access to private review documents/evidence.
 - `00008_booking_lifecycle_tracking.sql`: partial uniqueness for rebookable cancelled/refunded bookings, two-party handover/delivery confirmations, private tracking history, and service-role unpaid-booking expiry.
 - `00009_unpaid_booking_cancellation.sql`: sender/traveler cancellation of unpaid bookings with capacity release and matching-request restoration.
-- `00010_shipment_moderation.sql`: admin review gate for shipment publication and sender-controlled resubmission after changes.
+- `00010_shipment_moderation.sql`: admin review gate for shipment publication and sender-controlled resubmission after changes.\n- `00011_booking_delivery_proofs.sql`: private handover/delivery proof metadata and storage bucket with booking-party/admin read policies.
 - The duplicate `00001_profiles_placeholder.sql` was removed to avoid duplicate migration versions.
 
 ## Implemented behavior
@@ -46,7 +46,7 @@ Committed migrations are source-controlled changes, not proof that they have bee
 
 ### Communication and tracking
 - Implemented: `conversations`, `conversation_members`, `messages`, `notifications`, `booking_milestones`, `tracking_events`.
-- Remaining: `message_attachments`, proof-of-handover/delivery files, carrier/airline event ingestion, and live location updates.
+- Remaining: `message_attachments`, carrier/airline event ingestion, and live location updates.
 
 ### Payments (remaining)
 - Provider adapter, hosted checkout, signed webhook endpoint, automated payout execution, settlement reconciliation, and complete refund policy.
