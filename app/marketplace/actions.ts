@@ -549,3 +549,40 @@ export async function resolveDisputeAction(formData: FormData): Promise<void> {
   if (error) redirect("/admin?error=dispute");
   redirect("/admin?updated=dispute");
 }
+
+
+export async function confirmBookingHandoverAction(formData: FormData): Promise<void> {
+  const bookingId = value(formData, "bookingId");
+  const country = value(formData, "country");
+  const city = value(formData, "city");
+  const note = value(formData, "note");
+  if (!/^[0-9a-f-]{36}$/i.test(bookingId) || country.length > 120 || city.length > 120 || note.length > 1500) {
+    redirect("/bookings?error=handover");
+  }
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.rpc("confirm_booking_handover", {
+    p_booking_id: bookingId, p_country: country || null, p_city: city || null, p_note: note
+  });
+  if (error) redirect("/bookings?error=handover");
+  redirect("/bookings?updated=handover");
+}
+
+export async function confirmBookingDeliveryAction(formData: FormData): Promise<void> {
+  const bookingId = value(formData, "bookingId");
+  const country = value(formData, "country");
+  const city = value(formData, "city");
+  const note = value(formData, "note");
+  if (!/^[0-9a-f-]{36}$/i.test(bookingId) || country.length > 120 || city.length > 120 || note.length > 1500) {
+    redirect("/bookings?error=delivery");
+  }
+  const supabase = await createServerSupabase();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.rpc("confirm_booking_delivery", {
+    p_booking_id: bookingId, p_country: country || null, p_city: city || null, p_note: note
+  });
+  if (error) redirect("/bookings?error=delivery");
+  redirect("/bookings?updated=delivery");
+}
