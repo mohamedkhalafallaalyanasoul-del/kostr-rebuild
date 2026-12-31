@@ -39,10 +39,11 @@ Committed migrations are source-controlled changes, not proof that they have bee
 - `user_verifications`, private document storage, verification review/audit records.
 
 ### Locations and marketplace extensions
-- `countries`, `cities`, `currencies`, `trip_capacity_logs`, `shipment_items`, `shipment_images`, `recipients`.
+- Remaining: `countries`, `cities`, `currencies`, `trip_capacity_logs`, structured `shipment_items`, shipment media, and recipient/contact profiles.
 
 ### Communication and tracking
-- `message_attachments`, `tracking_events`, `handover_confirmations`, `delivery_confirmations`.
+- Implemented: `conversations`, `conversation_members`, `messages`, `notifications`, `booking_milestones`, `tracking_events`.
+- Remaining: `message_attachments`, proof-of-handover/delivery files, carrier/airline event ingestion, and live location updates.
 
 ### Payments (remaining)
 - Provider adapter, hosted checkout, signed webhook endpoint, automated payout execution, settlement reconciliation, and complete refund policy.
@@ -51,10 +52,12 @@ Committed migrations are source-controlled changes, not proof that they have bee
 - `reviews`, `disputes`, `dispute_evidence`, `prohibited_item_categories`.
 
 ### Agencies and advertising
-- `agencies`, `advertisements`, `advertising_campaigns`, `ad_impressions`, `ad_clicks`.
+- Implemented: `agencies`, `advertising_campaigns`, `ad_campaign_events`, moderation and payment-state controls, campaign impressions/clicks counters, and sponsored placement on trip listings.
+- Remaining: actual advertising payment checkout/provider callbacks, creative media upload, billing reconciliation, and more granular targeting/reporting.
 
 ### Platform administration
-- `platform_settings`, `admin_audit_logs`, moderation queues and analytics.
+- Implemented: `platform_settings`, `admin_audit_logs`, and admin queues for agencies, campaigns, identity verification, reviews, and disputes.
+- Remaining: user suspension/appeals, payout/settlement operations, richer analytics, and complete audit coverage.
 
 ## Non-negotiable database rules
 
