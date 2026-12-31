@@ -4,7 +4,8 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { createOfferAction, acceptOfferAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDirection } from "@/lib/locales";
-import { getMessages } from "@/lib/i18n/messages";\nimport { resolveLocale } from "@/lib/i18n/get-locale";
+import { getMessages } from "@/lib/i18n/messages";
+import { resolveLocale } from "@/lib/i18n/get-locale";
 
 type Offer = { id: string; amount: number; currency_code: string; status: string; message: string | null };
 type RequestRow = {
