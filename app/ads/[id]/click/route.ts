@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 
@@ -29,13 +30,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       await supabase.rpc("record_ad_campaign_event", {
         p_campaign_id: id,
         p_event_type: "click",
-        p_event_key: crypto.randomUUID()
+        p_event_key: randomUUID()
       });
     }
 
     const response = Response.redirect(destination, 302);
     if (!alreadyCounted) {
-      response.headers.append("Set-Cookie", `${cookieName}=1; Max-Age=86400; Path=/; HttpOnly; SameSite=Lax; Secure`);
+      const secure = request.nextUrl.protocol === "https:" ? "; Secure" : "";
+      response.headers.append("Set-Cookie", `${cookieName}=1; Max-Age=86400; Path=/; HttpOnly; SameSite=Lax${secure}`);
     }
     return response;
   } catch {
