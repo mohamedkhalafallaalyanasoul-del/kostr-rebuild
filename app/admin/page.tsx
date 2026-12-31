@@ -24,9 +24,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     supabase.from("shipments").select("id,sender_id,origin_country,origin_city,destination_country,destination_city,weight_kg,item_category,item_description,created_at").eq("status", "open").eq("moderation_status", "pending").order("created_at", { ascending: true }).limit(100)
   ]);
   const verificationUrls = new Map<string, string>();
-  for (const verification of verificationResult.data ?? []) {
+  const signedVerifications = await Promise.all((verificationResult.data ?? []).map(async (verification) => {
     const { data } = await supabase.storage.from("identity-documents").createSignedUrl(verification.document_path, 60);
-    if (data?.signedUrl) verificationUrls.set(verification.id, data.signedUrl);
+    return data?.signedUrl ? [verification.id, data.signedUrl] as const : null;
+  }));
+  for (const signed of signedVerifications) {
+    if (signed) verificationUrls.set(signed[0], signed[1]);
   }
   const locale = resolveLocale(params.lang);
   const en = locale === "en";
