@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(56);
+select extensions.plan(60);
 
 select extensions.has_table('public', 'profiles', 'profiles table exists');
 select extensions.has_table('public', 'user_roles', 'user roles table exists');
@@ -166,6 +166,19 @@ select extensions.ok(
 select extensions.ok(
   not pg_catalog.has_table_privilege('authenticated', 'public.bookings', 'UPDATE'),
   'users cannot bypass booking lifecycle functions with direct updates'
+);
+select extensions.has_column('public', 'shipments', 'moderation_status', 'shipment moderation status is stored in the database');
+select extensions.ok(
+  pg_catalog.has_function_privilege('authenticated', 'public.review_shipment_moderation(uuid,public.shipment_moderation_status,text)', 'EXECUTE'),
+  'authenticated moderation is exposed only through an admin-checked shipment review function'
+);
+select extensions.ok(
+  not pg_catalog.has_function_privilege('anon', 'public.review_shipment_moderation(uuid,public.shipment_moderation_status,text)', 'EXECUTE'),
+  'anonymous users cannot moderate shipments'
+);
+select extensions.ok(
+  not pg_catalog.has_column_privilege('authenticated', 'public.shipments', 'moderation_status', 'UPDATE'),
+  'senders cannot self-approve shipments by changing moderation status'
 );
 
 select * from extensions.finish();
