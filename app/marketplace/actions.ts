@@ -238,7 +238,7 @@ export async function updateProfileAction(formData: FormData): Promise<void> {
     fullName.length < 2 || fullName.length > 120 ||
     phone.length > 32 || (phone && !/^[0-9+ ()-]{6,32}$/.test(phone)) ||
     countryCode.length > 2 || (countryCode && !/^[A-Z]{2}$/.test(countryCode)) ||
-    city.length > 120 || !["ar", "en"].includes(preferredLocale) || bio.length > 1000
+    city.length > 120 || (preferredLocale !== "ar" && preferredLocale !== "en") || bio.length > 1000
   ) redirect("/profile?error=invalid");
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
