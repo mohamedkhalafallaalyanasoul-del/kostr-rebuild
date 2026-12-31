@@ -17,6 +17,12 @@ export type Messages = {
   footer: string;
   switchToAr: string;
   switchToEn: string;
+  loginTitle: string;
+  registerTitle: string;
+  authNotReady: string;
+  backHome: string;
+  navLogin: string;
+  navRegister: string;
 };
 
 const ar: Messages = {
@@ -44,7 +50,14 @@ const ar: Messages = {
   outOfScopeLanguages: "الفرنسية والهندية والصينية خارج النطاق في هذه المرحلة.",
   footer: "KOSTR — International Luggage Space Sharing & Shipping Marketplace",
   switchToAr: "العربية",
-  switchToEn: "English"
+  switchToEn: "English",
+  loginTitle: "تسجيل الدخول",
+  registerTitle: "إنشاء حساب",
+  authNotReady:
+    "هذه الصفحة مؤقتة. نظام الحسابات وSupabase Auth لم يُبنَ بعد.",
+  backHome: "العودة للصفحة الرئيسية",
+  navLogin: "دخول",
+  navRegister: "حساب جديد"
 };
 
 const en: Messages = {
@@ -72,7 +85,14 @@ const en: Messages = {
   outOfScopeLanguages: "French, Hindi, and Chinese are out of scope in this phase.",
   footer: "KOSTR — International Luggage Space Sharing & Shipping Marketplace",
   switchToAr: "العربية",
-  switchToEn: "English"
+  switchToEn: "English",
+  loginTitle: "Log in",
+  registerTitle: "Create account",
+  authNotReady:
+    "This page is a placeholder. Accounts and Supabase Auth are not built yet.",
+  backHome: "Back to home",
+  navLogin: "Log in",
+  navRegister: "Sign up"
 };
 
 const dictionaries: Record<Locale, Messages> = {
