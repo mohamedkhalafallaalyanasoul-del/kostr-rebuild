@@ -4,7 +4,8 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { createShipmentRequestAction } from "@/app/marketplace/actions";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getDirection } from "@/lib/locales";
-import { getMessages } from "@/lib/i18n/messages";\nimport { resolveLocale } from "@/lib/i18n/get-locale";
+import { getMessages } from "@/lib/i18n/messages";
+import { resolveLocale } from "@/lib/i18n/get-locale";
 
 type Trip = {
   id: string; origin_city: string; origin_country: string;
