@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(40);
+select extensions.plan(46);
 
 select extensions.has_table('public', 'profiles', 'profiles table exists');
 select extensions.has_table('public', 'user_roles', 'user roles table exists');
@@ -107,6 +107,30 @@ select extensions.ok(
 select extensions.ok(
   pg_catalog.has_function_privilege('authenticated', 'public.review_agency_application(uuid,boolean,text)', 'EXECUTE'),
   'agency review is exposed only through an admin-checked function'
+);
+select extensions.ok(
+  pg_catalog.has_function_privilege('authenticated', 'public.review_user_verification(uuid,public.verification_status,text)', 'EXECUTE'),
+  'verification review is available only through an admin-checked function'
+);
+select extensions.ok(
+  pg_catalog.has_function_privilege('authenticated', 'public.moderate_review(uuid,boolean,text)', 'EXECUTE'),
+  'review moderation is available only through an admin-checked function'
+);
+select extensions.ok(
+  pg_catalog.has_function_privilege('authenticated', 'public.resolve_booking_dispute(uuid,public.dispute_status,text)', 'EXECUTE'),
+  'dispute resolution is available only through an admin-checked function'
+);
+select extensions.ok(
+  not pg_catalog.has_function_privilege('anon', 'public.review_user_verification(uuid,public.verification_status,text)', 'EXECUTE'),
+  'anonymous users cannot review identity documents'
+);
+select extensions.ok(
+  not pg_catalog.has_function_privilege('anon', 'public.moderate_review(uuid,boolean,text)', 'EXECUTE'),
+  'anonymous users cannot moderate reviews'
+);
+select extensions.ok(
+  not pg_catalog.has_function_privilege('anon', 'public.resolve_booking_dispute(uuid,public.dispute_status,text)', 'EXECUTE'),
+  'anonymous users cannot resolve disputes'
 );
 
 select * from extensions.finish();
