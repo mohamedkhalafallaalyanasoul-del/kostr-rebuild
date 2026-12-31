@@ -55,8 +55,13 @@ npm run dev
 | `npm run typecheck` | TypeScript |
 | `npm run test` | Vitest |
 
+## Supabase محليًا
+
+بعد تثبيت Docker وSupabase CLI، راجع `docs/local-supabase.md`. الأوامر المتاحة: `npm run db:start` و`npm run db:reset` و`npm run db:status` و`npm run db:stop` و`npm run db:test`.
+
 ## الوثائق
 
+- `docs/local-supabase.md` — إعداد Supabase محليًا والتحقق اليدوي.
 - `docs/scope.md` — نطاق المشروع.
 - `docs/phases.md` — مراحل التنفيذ وحالتها.
 - `docs/database.md` — migrations وRLS والقيود والاختبارات المطلوبة.
